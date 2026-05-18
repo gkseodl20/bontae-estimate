@@ -186,14 +186,20 @@ table.est tr:hover td{background:rgba(67,97,238,.015)}
 
 /* ══ 단가표 페이지 ══ */
 .price-page{flex-direction:column;padding:24px 28px;overflow-y:auto;gap:16px;background:var(--bg)}
+.price-page::-webkit-scrollbar{width:5px}
+.price-page::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
 .price-filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .price-filter select,.price-filter input{background:var(--white);border:1px solid var(--border2);border-radius:7px;padding:7px 12px;color:var(--text);font-family:var(--font);font-size:12px;outline:none}
 .price-filter select:focus,.price-filter input:focus{border-color:var(--accent)}
-.price-table-wrap{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden}
-.price-tbl-hdr{padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.price-table-wrap{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;flex:1;display:flex;flex-direction:column;min-height:0}
+.price-tbl-hdr{padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
 .price-tbl-hdr h3{font-size:13px;font-weight:700}
+.price-tbl-scroll{overflow-y:auto;flex:1}
+.price-tbl-scroll::-webkit-scrollbar{width:5px}
+.price-tbl-scroll::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
 table.ptbl{width:100%;border-collapse:collapse}
-table.ptbl th{padding:9px 14px;font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.6px;border-bottom:1px solid var(--border);background:rgba(30,35,51,.03);text-align:left}
+table.ptbl thead{position:sticky;top:0;z-index:2}
+table.ptbl th{padding:9px 14px;font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.6px;border-bottom:1px solid var(--border);background:var(--surface);text-align:left}
 table.ptbl td{padding:9px 14px;font-size:12px;border-bottom:1px solid var(--border);vertical-align:middle}
 table.ptbl tr:last-child td{border-bottom:none}
 table.ptbl tr:hover td{background:rgba(67,97,238,.02)}
@@ -361,6 +367,7 @@ table.ptbl tr:hover td{background:rgba(67,97,238,.02)}
         <h3>단가 목록</h3>
         <span id="price-count" style="font-size:11px;color:var(--text3)"></span>
       </div>
+      <div class="price-tbl-scroll">
       <table class="ptbl">
         <thead><tr>
           <th>공종</th><th>품명</th><th>규격/비고</th><th>단위</th>
@@ -368,6 +375,7 @@ table.ptbl tr:hover td{background:rgba(67,97,238,.02)}
         </tr></thead>
         <tbody id="price-tbody"></tbody>
       </table>
+      </div>
     </div>
   </div>
 
