@@ -5,1043 +5,1176 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>본태디자인 견적 시스템</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0f1117;--surface:#181c27;--surface2:#1e2333;--border:#2a3050;--border2:#3a4570;
-  --accent:#4f8ef7;--green:#2dce89;--yellow:#ffd166;--red:#f75f6e;--orange:#fd9644;
-  --text:#e8eaf6;--text2:#8892b0;--text3:#4a5580;
-  --font:'Noto Sans KR',sans-serif;--mono:'JetBrains Mono',monospace;
+  --bg:#f4f6fb;--white:#fff;--surface:#f9fafc;--border:#e4e8f0;--border2:#d0d7e8;
+  --text:#1a2035;--text2:#5a6482;--text3:#9aa3be;
+  --accent:#4361ee;--accent-light:#eef0fd;
+  --green:#06c270;--green-light:#e6faf2;
+  --yellow:#ffb800;--yellow-light:#fff8e6;
+  --red:#ff4757;--red-light:#fff1f2;
+  --gray:#8b95b0;--gray-light:#f0f2f7;
+  --font:'Noto Sans KR',sans-serif;--mono:'DM Mono',monospace;
+  --radius:10px;--shadow:0 1px 4px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.05);
 }
-body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;font-size:14px}
-.top-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;gap:12px}
-.logo{font-weight:700;font-size:15px;white-space:nowrap}.logo span{color:var(--accent)}
-.top-center{display:flex;gap:8px;flex:1;justify-content:center;flex-wrap:wrap}
-.top-actions{display:flex;gap:8px}
-.btn{padding:7px 13px;border-radius:7px;border:1px solid var(--border2);background:transparent;color:var(--text);cursor:pointer;font-family:var(--font);font-size:12px;transition:all .15s;white-space:nowrap}
-.btn:hover{background:var(--surface2);border-color:var(--accent)}
-.btn-accent{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-.btn-accent:hover{background:#3a7de8}
-.btn-green{background:var(--green);border-color:var(--green);color:#111;font-weight:600}
-.btn-green:hover{opacity:.9}
-.btn-orange{background:var(--orange);border-color:var(--orange);color:#111;font-weight:600}
-.btn-orange:hover{opacity:.9}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px}
 
-.main{display:grid;grid-template-columns:360px 1fr;height:calc(100vh - 53px)}
+/* ══ 로그인 화면 ══ */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#1a2035 0%,#2d3561 100%)}
+.login-card{background:var(--white);border-radius:16px;padding:40px 36px;width:360px;box-shadow:0 24px 64px rgba(0,0,0,.25);text-align:center}
+.login-logo{font-size:28px;font-weight:700;color:var(--accent);letter-spacing:-1px;margin-bottom:4px}
+.login-sub{font-size:11px;color:var(--text3);letter-spacing:2px;font-weight:500;text-transform:uppercase;margin-bottom:32px}
+.login-label{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.5px;text-align:left;display:block;margin-bottom:6px}
+.login-input{width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:8px;font-family:var(--font);font-size:14px;outline:none;text-align:center;letter-spacing:4px;margin-bottom:16px;transition:border-color .2s}
+.login-input:focus{border-color:var(--accent)}
+.login-btn{width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:background .15s;margin-bottom:12px}
+.login-btn:hover{background:#3451d1}
+.login-error{font-size:12px;color:var(--red);margin-top:-8px;margin-bottom:8px;min-height:18px}
+.login-hint{font-size:11px;color:var(--text3);margin-top:8px}
 
-/* 왼쪽 패널 */
-.left{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
-.section{padding:14px 18px;border-bottom:1px solid var(--border)}
-.sec-title{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px}
-.field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.field-row.full{grid-template-columns:1fr}
-.field label{font-size:10px;color:var(--text3);display:block;margin-bottom:3px;font-weight:500}
-.field input,.field select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--text);font-family:var(--font);font-size:12px;outline:none}
+/* ══ 앱 전체 ══ */
+.app{display:none;flex-direction:column;height:100vh;overflow:hidden}
+.app.show{display:flex}
+
+/* ══ 헤더 ══ */
+.header{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:16px;height:56px;flex-shrink:0}
+.logo{font-size:16px;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:6px}
+.logo-badge{background:var(--accent);color:#fff;font-size:9px;padding:2px 6px;border-radius:4px;font-weight:600;letter-spacing:.5px}
+.h-sep{width:1px;height:20px;background:var(--border);flex-shrink:0}
+.h-project{font-size:14px;font-weight:600}
+.h-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.hpill{display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:var(--surface);border:1px solid var(--border);font-size:11px;color:var(--text2);font-weight:500}
+.hpill .dot{width:6px;height:6px;border-radius:50%}
+.btn{padding:7px 14px;border-radius:8px;border:1px solid var(--border2);background:var(--white);color:var(--text2);cursor:pointer;font-family:var(--font);font-size:12px;font-weight:500;transition:all .15s;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.btn:hover{background:var(--surface);border-color:var(--accent);color:var(--accent)}
+.btn-accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-accent:hover{background:#3451d1;color:#fff;border-color:#3451d1}
+.btn-logout{border-color:var(--red);color:var(--red)}
+.btn-logout:hover{background:var(--red-light)}
+.progress-bar{height:3px;background:var(--border);flex-shrink:0}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));transition:width .5s}
+
+/* ══ 탭 ══ */
+.tab-bar{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:4px;flex-shrink:0}
+.tab{padding:12px 16px;font-size:12px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+.tab:hover{color:var(--text2)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tab-right{margin-left:auto;display:flex;align-items:center;gap:8px;padding:8px 0}
+
+/* ══ 페이지 ══ */
+.page{display:none;flex:1;overflow:hidden}
+.page.active{display:flex}
+
+/* ══ 견적 작성 페이지 ══ */
+.est-page{flex-direction:row}
+.left-panel{width:300px;flex-shrink:0;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.lp-section{padding:14px 16px;border-bottom:1px solid var(--border)}
+.lp-title{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+.field{margin-bottom:10px}
+.field label{font-size:10px;font-weight:600;color:var(--text3);display:block;margin-bottom:4px;letter-spacing:.3px}
+.field input,.field select{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--text);font-family:var(--font);font-size:12px;outline:none}
 .field input:focus,.field select:focus{border-color:var(--accent)}
-.field input::placeholder{color:var(--text3)}
-
-/* 마진 슬라이더 */
-.margin-row{display:flex;align-items:center;gap:10px}
-.margin-row label{font-size:11px;color:var(--text2);white-space:nowrap;min-width:60px}
+.field2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.margin-row{display:flex;align-items:center;gap:8px}
+.margin-row label{font-size:11px;color:var(--text2);white-space:nowrap;min-width:52px}
 .margin-row input[type=range]{flex:1;accent-color:var(--accent)}
-.margin-val{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--accent);min-width:38px;text-align:right}
-
-/* 검색 */
+.margin-val{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent);min-width:36px;text-align:right}
 .search-wrap{position:relative}
-.search-wrap input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px 12px 8px 32px;color:var(--text);font-family:var(--font);font-size:12px;outline:none}
+.search-wrap input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:8px 12px 8px 30px;color:var(--text);font-family:var(--font);font-size:12px;outline:none}
 .search-wrap input:focus{border-color:var(--accent)}
-.search-wrap input::placeholder{color:var(--text3)}
-.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px;pointer-events:none}
-.dropdown{position:absolute;top:calc(100%+4px);left:0;right:0;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;max-height:240px;overflow-y:auto;z-index:300;display:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.search-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px;pointer-events:none}
+.dropdown{position:absolute;top:calc(100%+4px);left:0;right:0;background:var(--white);border:1px solid var(--border2);border-radius:8px;max-height:220px;overflow-y:auto;z-index:300;display:none;box-shadow:var(--shadow)}
 .dropdown.show{display:block}
-.drop-item{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);transition:background .1s}
+.drop-item{padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .1s;display:flex;justify-content:space-between;align-items:center}
 .drop-item:last-child{border-bottom:none}
-.drop-item:hover{background:rgba(79,142,247,.12)}
+.drop-item:hover{background:var(--accent-light)}
 .di-left .di-cat{font-size:9px;color:var(--accent);font-weight:600;margin-bottom:1px}
 .di-left .di-name{font-size:12px;color:var(--text)}
 .di-left .di-sub{font-size:10px;color:var(--text3)}
-.di-price{font-family:var(--mono);font-size:11px;color:var(--yellow);font-weight:600;white-space:nowrap;margin-left:8px}
+.di-price{font-family:var(--mono);font-size:11px;color:var(--yellow);font-weight:600;margin-left:8px;white-space:nowrap}
+.cat-tags{display:flex;gap:4px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--border)}
+.cat-tag{padding:3px 8px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;font-size:10px;font-family:var(--font);transition:all .15s}
+.cat-tag:hover,.cat-tag.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.items-count{padding:7px 16px 4px;font-size:10px;color:var(--text3);font-weight:600}
+.items-list{flex:1;overflow-y:auto;padding:8px 10px 12px}
+.items-list::-webkit-scrollbar{width:4px}
+.items-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
 
-/* 카테고리 태그 */
-.cat-tags{display:flex;gap:5px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--border)}
-.cat-tag{padding:3px 9px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;font-size:10px;font-family:var(--font);transition:all .15s;white-space:nowrap}
-.cat-tag:hover,.cat-tag.active{background:var(--accent);border-color:var(--accent);color:#fff}
-
-/* 항목 목록 */
-.item-count{padding:8px 18px 4px;font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.5px}
-.items-list{flex:1;overflow-y:auto;padding:8px 12px 12px}
-.sel-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:6px;transition:border-color .15s}
-.sel-card:hover{border-color:var(--border2)}
-.sc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
-.sc-cat{font-size:9px;color:var(--accent);font-weight:600;margin-bottom:2px}
-.sc-name{font-size:12px;font-weight:500;color:var(--text);line-height:1.3}
-.sc-spec{font-size:10px;color:var(--text3)}
-.sc-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;line-height:1;padding:0 2px;transition:color .15s}
-.sc-del:hover{color:var(--red)}
-.sc-inputs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:7px}
-.sc-field label{font-size:9px;color:var(--text3);display:block;margin-bottom:2px}
-.sc-field input,.sc-field select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:4px 7px;color:var(--text);font-family:var(--mono);font-size:11px;outline:none}
-.sc-field input:focus,.sc-field select:focus{border-color:var(--accent)}
-.sc-field input.editable{border-color:rgba(79,142,247,.4)}
-.sc-field select.editable{border-color:rgba(79,142,247,.4)}
-.qty-row{display:grid;grid-template-columns:1fr 80px;gap:4px}
-.qty-row input{border-radius:4px 0 0 4px!important}
-.qty-row select{border-radius:0 4px 4px 0!important;border-left:none!important;font-size:11px;padding:4px 4px;background:var(--surface2);color:var(--accent);font-weight:600;cursor:pointer}
-.sc-bottom{display:flex;justify-content:space-between;align-items:center}
-.sc-total{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--yellow)}
-.sc-vendor{font-size:9px;color:var(--text3);margin-top:2px}
+/* 항목 카드 */
+.item-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:6px;transition:border-color .15s}
+.item-card:hover{border-color:var(--border2)}
+.ic-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.ic-cat{font-size:9px;color:var(--accent);font-weight:600;margin-bottom:2px}
+.ic-name{font-size:12px;font-weight:500;color:var(--text);line-height:1.3}
+.ic-spec{font-size:10px;color:var(--text3)}
+.ic-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;line-height:1;padding:0 2px;transition:color .15s}
+.ic-del:hover{color:var(--red)}
+.ic-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:7px}
+.ic-field label{font-size:9px;color:var(--text3);display:block;margin-bottom:2px}
+.ic-field input,.ic-field select{width:100%;background:var(--white);border:1px solid var(--border);border-radius:4px;padding:4px 7px;color:var(--text);font-family:var(--mono);font-size:11px;outline:none}
+.ic-field input:focus,.ic-field select:focus{border-color:var(--accent)}
+.ic-field input.hi{border-color:rgba(67,97,238,.4)}
+.qty-wrap{display:grid;grid-template-columns:1fr 56px;gap:0}
+.qty-wrap input{border-radius:4px 0 0 4px!important}
+.qty-wrap select{border-radius:0 4px 4px 0!important;border-left:none!important;font-size:10px;padding:4px 3px;background:var(--accent-light);color:var(--accent);font-weight:600;cursor:pointer}
+.ic-bot{display:flex;justify-content:space-between;align-items:center}
+.ic-total{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--yellow)}
+.ic-vendor{font-size:9px;color:var(--text3);margin-top:2px}
 .badge{font-size:9px;padding:2px 7px;border-radius:20px;font-weight:600}
-.badge-green{background:rgba(45,206,137,.15);color:var(--green)}
-.badge-yellow{background:rgba(255,209,102,.15);color:var(--yellow)}
-.badge-red{background:rgba(247,95,110,.15);color:var(--red)}
+.b-green{background:var(--green-light);color:var(--green)}
+.b-yellow{background:var(--yellow-light);color:var(--yellow)}
+.b-red{background:var(--red-light);color:var(--red)}
 
-/* 오른쪽 */
-.right{overflow-y:auto;padding:24px 28px;background:var(--bg)}
+/* ══ 오른쪽 미리보기 ══ */
+.right-panel{flex:1;overflow-y:auto;padding:24px 28px;background:var(--bg)}
+.right-panel::-webkit-scrollbar{width:5px}
+.right-panel::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
 .sum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
-.sum-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
-.sum-card .sc-lbl{font-size:10px;color:var(--text3);font-weight:500;margin-bottom:5px;letter-spacing:.3px}
-.sum-card .sc-num{font-family:var(--mono);font-size:17px;font-weight:600;color:var(--text)}
-.sum-card .sc-hint{font-size:9px;color:var(--text3);margin-top:2px}
-.sum-card.hl{border-color:var(--accent);background:rgba(79,142,247,.06)}
-.sum-card.gn{border-color:var(--green)}
-
-.gauge-row{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:20px;display:flex;align-items:center;gap:14px}
-.gauge-label{font-size:11px;color:var(--text2);white-space:nowrap}
-.gauge-track{flex:1;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.sum-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.sc-lbl{font-size:10px;color:var(--text3);font-weight:500;margin-bottom:5px}
+.sc-num{font-family:var(--mono);font-size:17px;font-weight:600}
+.sc-hint{font-size:9px;color:var(--text3);margin-top:2px}
+.sc-hl{border-color:var(--accent);background:var(--accent-light)}
+.sc-gn{border-color:var(--green)}
+.gauge-row{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:20px;display:flex;align-items:center;gap:14px}
+.gauge-track{flex:1;height:7px;background:var(--surface);border-radius:4px;overflow:hidden}
 .gauge-fill{height:100%;border-radius:4px;transition:width .4s,background .4s}
-.gauge-pct{font-family:var(--mono);font-size:15px;font-weight:600;min-width:45px;text-align:right}
-.gauge-msg{font-size:10px;color:var(--text3);min-width:110px;text-align:right}
-
-.preview-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px}
-.pc-header{padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.gauge-pct{font-family:var(--mono);font-size:15px;font-weight:600;min-width:42px;text-align:right}
+.gauge-msg{font-size:10px;color:var(--text3);min-width:90px;text-align:right}
+.preview-card{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.pc-hdr{padding:12px 18px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
 .pc-title{font-size:13px;font-weight:700}
 .pc-sub{font-size:10px;color:var(--text3)}
 table.est{width:100%;border-collapse:collapse}
-table.est th{padding:8px 12px;font-size:9px;font-weight:600;color:var(--text3);letter-spacing:.6px;text-align:left;border-bottom:1px solid var(--border);background:rgba(30,35,51,.5)}
+table.est th{padding:8px 12px;font-size:9px;font-weight:600;color:var(--text3);letter-spacing:.6px;text-align:left;border-bottom:1px solid var(--border);background:rgba(30,35,51,.03)}
 table.est td{padding:9px 12px;font-size:11px;border-bottom:1px solid var(--border);vertical-align:middle}
 table.est tr:last-child td{border-bottom:none}
-table.est tr:hover td{background:rgba(255,255,255,.02)}
+table.est tr:hover td{background:rgba(67,97,238,.015)}
 .td-r{text-align:right;font-family:var(--mono)}
-.td-cat-badge{font-size:9px;padding:2px 7px;border-radius:20px;background:rgba(79,142,247,.15);color:var(--accent);font-weight:600;display:inline-block}
-.td-vendor{font-size:9px;color:var(--text3);margin-top:2px}
-.cat-group-row td{background:rgba(79,142,247,.05);padding:6px 12px}
-
-.total-section{padding:12px 16px;background:var(--surface2);border-top:1px solid var(--border2)}
+.td-cat{font-size:9px;padding:2px 7px;border-radius:20px;background:var(--accent-light);color:var(--accent);font-weight:600;display:inline-block}
+.cat-grp td{background:rgba(67,97,238,.04);padding:6px 12px}
+.total-sec{padding:12px 16px;background:var(--surface);border-top:1px solid var(--border2)}
 .total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px}
-.total-row:last-child{margin-bottom:0}
-.tl-label{color:var(--text2)}
-.tl-val{font-family:var(--mono);font-weight:600}
+.tl{color:var(--text2)}
+.tv{font-family:var(--mono);font-weight:600}
 .total-grand{border-top:1px solid var(--border2);margin-top:8px;padding-top:8px}
-.total-grand .tl-label{font-size:14px;font-weight:700;color:var(--text)}
-.total-grand .tl-val{font-size:17px;color:var(--yellow)}
-
-.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:280px;color:var(--text3);gap:10px;text-align:center}
+.total-grand .tl{font-size:14px;font-weight:700;color:var(--text)}
+.total-grand .tv{font-size:17px;color:var(--yellow)}
+.empty-st{display:flex;flex-direction:column;align-items:center;justify-content:center;height:280px;color:var(--text3);gap:10px;text-align:center}
 .empty-icon{font-size:36px;opacity:.3}
-.empty-state p{font-size:12px;line-height:1.6}
 
-::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+/* ══ 견적 목록 페이지 ══ */
+.list-page{flex-direction:column;padding:24px 28px;overflow-y:auto;gap:16px;background:var(--bg)}
+.list-page::-webkit-scrollbar{width:5px}
+.list-page::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.list-header{display:flex;align-items:center;justify-content:space-between}
+.list-header h2{font-size:18px;font-weight:700}
+.estimates-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.est-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.est-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent)}
+.est-card:hover{border-color:var(--accent);box-shadow:0 4px 16px rgba(67,97,238,.1);transform:translateY(-1px)}
+.ec-title{font-size:13px;font-weight:600;margin-bottom:4px;color:var(--text)}
+.ec-date{font-size:10px;color:var(--text3);margin-bottom:10px}
+.ec-amount{font-family:var(--mono);font-size:17px;font-weight:600;color:var(--accent);margin-bottom:8px}
+.ec-tags{display:flex;gap:5px;flex-wrap:wrap}
+.ec-tag{font-size:9px;padding:2px 7px;border-radius:20px;background:var(--gray-light);color:var(--text3);font-weight:500}
+.ec-del{position:absolute;top:12px;right:12px;background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;line-height:1;padding:2px;transition:color .15s}
+.ec-del:hover{color:var(--red)}
+.loading-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:40px;text-align:center;color:var(--text3);font-size:13px;grid-column:1/-1}
 
-/* 탭 */
-.tab-bar{display:flex;gap:4px;padding:10px 24px;background:var(--surface);border-bottom:1px solid var(--border)}
-.tab-btn{padding:6px 18px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--text2);cursor:pointer;font-family:var(--font);font-size:12px;font-weight:500;transition:all .15s}
-.tab-btn:hover{color:var(--text);background:var(--surface2)}
-.tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.page{display:none}.page.active{display:flex;flex-direction:column}
+/* ══ 단가표 페이지 ══ */
+.price-page{flex-direction:column;padding:24px 28px;overflow-y:auto;gap:16px;background:var(--bg)}
+.price-filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.price-filter select,.price-filter input{background:var(--white);border:1px solid var(--border2);border-radius:7px;padding:7px 12px;color:var(--text);font-family:var(--font);font-size:12px;outline:none}
+.price-filter select:focus,.price-filter input:focus{border-color:var(--accent)}
+.price-table-wrap{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.price-tbl-hdr{padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.price-tbl-hdr h3{font-size:13px;font-weight:700}
+table.ptbl{width:100%;border-collapse:collapse}
+table.ptbl th{padding:9px 14px;font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.6px;border-bottom:1px solid var(--border);background:rgba(30,35,51,.03);text-align:left}
+table.ptbl td{padding:9px 14px;font-size:12px;border-bottom:1px solid var(--border);vertical-align:middle}
+table.ptbl tr:last-child td{border-bottom:none}
+table.ptbl tr:hover td{background:rgba(67,97,238,.02)}
+.ptbl-num{text-align:right;font-family:var(--mono);font-size:12px}
+.ptbl-edit{background:none;border:1px solid var(--border);border-radius:5px;padding:3px 8px;cursor:pointer;font-size:10px;color:var(--text3);transition:all .15s}
+.ptbl-edit:hover{border-color:var(--accent);color:var(--accent)}
 
-/* 단가비교 페이지 */
-.cmp-page{flex:1;overflow-y:auto;padding:28px 32px;background:var(--bg)}
-.cmp-header{margin-bottom:24px}
-.cmp-header h2{font-size:18px;font-weight:700;margin-bottom:4px}
-.cmp-header p{font-size:12px;color:var(--text3)}
-.cmp-filter-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
-.cmp-filter-bar select,.cmp-filter-bar input{background:var(--surface);border:1px solid var(--border2);border-radius:7px;padding:7px 12px;color:var(--text);font-family:var(--font);font-size:12px;outline:none}
-.cmp-filter-bar select:focus,.cmp-filter-bar input:focus{border-color:var(--accent)}
-.cmp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-bottom:28px}
-.cmp-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;position:relative;overflow:hidden}
-.cmp-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
-.cmp-card.mine::before{background:var(--accent)}
-.cmp-card.gov::before{background:var(--green)}
-.cmp-card-label{font-size:9px;font-weight:700;letter-spacing:1px;margin-bottom:8px;text-transform:uppercase}
-.cmp-card.mine .cmp-card-label{color:var(--accent)}
-.cmp-card.gov .cmp-card-label{color:var(--green)}
-.cmp-card-title{font-size:14px;font-weight:600;margin-bottom:14px;color:var(--text)}
-.cmp-bar-wrap{margin-bottom:10px}
-.cmp-bar-label{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:4px}
-.cmp-bar-label span:last-child{font-family:var(--mono);color:var(--text2);font-weight:500}
-.cmp-bar-track{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
-.cmp-bar-fill{height:100%;border-radius:3px;transition:width .5s}
+/* ══ 업체 페이지 ══ */
+.vendor-page{flex-direction:column;padding:24px 28px;overflow-y:auto;gap:16px;background:var(--bg)}
+.vendor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.vendor-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px}
+.vc-cat{font-size:9px;color:var(--accent);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.vc-name{font-size:13px;font-weight:600;margin-bottom:2px}
+.vc-person{font-size:11px;color:var(--text3);margin-bottom:6px}
+.vc-phone{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:500}
 
-/* 비교 테이블 */
-.cmp-table-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:24px}
-.cmp-table-header{padding:14px 20px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
-.cmp-table-header h3{font-size:13px;font-weight:700}
-.cmp-table-header span{font-size:10px;color:var(--text3)}
-table.cmp-tbl{width:100%;border-collapse:collapse}
-table.cmp-tbl th{padding:9px 14px;font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.6px;border-bottom:1px solid var(--border);background:rgba(30,35,51,.6);text-align:left}
-table.cmp-tbl td{padding:10px 14px;font-size:12px;border-bottom:1px solid var(--border);vertical-align:middle}
-table.cmp-tbl tr:last-child td{border-bottom:none}
-table.cmp-tbl tr:hover td{background:rgba(255,255,255,.02)}
-.cmp-num{text-align:right;font-family:var(--mono)}
-.diff-badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600}
-.diff-hi{background:rgba(247,95,110,.15);color:var(--red)}
-.diff-lo{background:rgba(45,206,137,.15);color:var(--green)}
-.diff-ok{background:rgba(139,148,176,.1);color:var(--text3)}
-.src-mine{color:var(--accent);font-weight:600;font-size:10px}
-.src-gov{color:var(--green);font-weight:600;font-size:10px}
-.highlight-row td{background:rgba(79,142,247,.05)!important}
+/* ══ 모달 ══ */
+.overlay{position:fixed;inset:0;background:rgba(26,32,53,.5);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.overlay.show{display:flex}
+.modal{background:var(--white);border-radius:12px;width:480px;max-width:90vw;box-shadow:0 24px 64px rgba(0,0,0,.2);overflow:hidden}
+.modal-hdr{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-hdr h3{font-size:14px;font-weight:700}
+.m-close{background:none;border:none;color:var(--text3);cursor:pointer;font-size:20px}
+.m-close:hover{color:var(--red)}
+.modal-body{padding:18px 20px}
+.m-field{margin-bottom:12px}
+.m-label{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.5px;margin-bottom:5px;display:block;text-transform:uppercase}
+.m-input,.m-select,.m-textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:8px 12px;color:var(--text);font-family:var(--font);font-size:12px;outline:none}
+.m-input:focus,.m-select:focus,.m-textarea:focus{border-color:var(--accent)}
+.m-textarea{resize:vertical;min-height:60px}
+.m-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-ftr{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
 
-/* 인사이트 박스 */
-.insight-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
-.insight-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
-.insight-card .ic-label{font-size:10px;color:var(--text3);font-weight:500;margin-bottom:6px}
-.insight-card .ic-val{font-family:var(--mono);font-size:20px;font-weight:700}
-.insight-card .ic-sub{font-size:10px;color:var(--text3);margin-top:4px;line-height:1.4}
-.legend{display:flex;gap:16px;align-items:center;font-size:11px;color:var(--text3)}
-.legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+/* 토스트 */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:10px 18px;border-radius:8px;font-size:12px;font-weight:500;z-index:200;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* DB 상태 표시 */
+.db-status{display:flex;align-items:center;gap:5px;font-size:10px;padding:4px 10px;border-radius:20px}
+.db-status.connected{background:var(--green-light);color:var(--green)}
+.db-status.disconnected{background:var(--red-light);color:var(--red)}
+.db-status.loading{background:var(--yellow-light);color:var(--yellow)}
+.db-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
 </style>
 </head>
 <body>
-<div class="top-bar">
-  <div class="logo">본태<span>디자인</span></div>
-  <div class="top-center">
-    <button class="btn" onclick="clearAll()">🗑 초기화</button>
-    <button class="btn btn-green" onclick="downloadExcel()">📥 엑셀 다운로드 (기존 양식)</button>
-    <button class="btn btn-orange" onclick="window.print()">🖨 PDF 출력</button>
+
+<!-- ══ 로그인 화면 ══ -->
+<div class="login-wrap" id="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">본태디자인</div>
+    <div class="login-sub">Estimate System</div>
+    <label class="login-label">비밀번호</label>
+    <input class="login-input" type="password" id="pw-input" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="login-error" id="login-error"></div>
+    <button class="login-btn" onclick="doLogin()">로그인</button>
+    <div class="login-hint">본태디자인 관계자 전용 시스템입니다</div>
   </div>
 </div>
-<div class="tab-bar">
-  <button class="tab-btn active" id="tab-estimate" onclick="switchTab('estimate')">📝 견적 작성</button>
-  <button class="tab-btn" id="tab-compare" onclick="switchTab('compare')">📊 단가 비교 분석</button>
-</div>
 
-<!-- 견적작성 페이지 -->
-<div class="page active" id="page-estimate" style="flex-direction:row;height:calc(100vh - 97px)">
-<div class="main" style="height:100%;width:100%">
-  <!-- 왼쪽 -->
-  <div class="left">
-    <div class="section">
-      <div class="sec-title">프로젝트 정보</div>
-      <div class="field-row full">
-        <div class="field"><label>공사명</label><input id="proj-name" placeholder="예) 천안 OO카페 실내 인테리어 공사" oninput="render()"></div>
+<!-- ══ 앱 본체 ══ -->
+<div class="app" id="app">
+
+  <div class="header">
+    <div class="logo">본태디자인 <span class="logo-badge">BONTAE</span></div>
+    <div class="h-sep"></div>
+    <div class="h-project">인테리어 견적 시스템</div>
+    <div class="h-right">
+      <div class="db-status loading" id="db-status">
+        <div class="db-dot"></div><span id="db-status-txt">연결중...</span>
       </div>
-      <div class="field-row full">
-        <div class="field"><label>고객명 (귀하)</label><input id="cust-name" placeholder="예) 홍길동 대표님" oninput="render()"></div>
+      <button class="btn btn-accent" onclick="openAddModal()">＋ 공정 추가</button>
+      <button class="btn" onclick="downloadExcel()">📥 엑셀 저장</button>
+      <button class="btn btn-logout" onclick="doLogout()">로그아웃</button>
+    </div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+
+  <div class="tab-bar">
+    <div class="tab active" id="tab-estimate" onclick="switchTab('estimate')">📝 견적 작성</div>
+    <div class="tab" id="tab-list" onclick="switchTab('list')">📁 견적 목록</div>
+    <div class="tab" id="tab-price" onclick="switchTab('price')">💰 단가표</div>
+    <div class="tab" id="tab-vendor" onclick="switchTab('vendor')">🏢 업체 목록</div>
+    <div class="tab-right">
+      <button class="btn" style="font-size:11px;padding:5px 10px" onclick="saveEstimate()">💾 견적 저장</button>
+      <button class="btn" style="font-size:11px;padding:5px 10px" onclick="newEstimate()">🆕 새 견적</button>
+    </div>
+  </div>
+
+  <!-- 견적 작성 -->
+  <div class="page active est-page" id="page-estimate">
+    <div class="left-panel">
+      <div class="lp-section">
+        <div class="lp-title">프로젝트 정보</div>
+        <div class="field"><label>공사명</label><input id="proj-name" placeholder="예) 천안 OO카페 인테리어 공사" oninput="renderRight()"></div>
+        <div class="field"><label>고객명</label><input id="cust-name" placeholder="고객명" oninput="renderRight()"></div>
+        <div class="field2">
+          <div class="field"><label>견적일</label><input id="est-date" type="date" oninput="renderRight()"></div>
+          <div class="field"><label>VAT</label>
+            <select id="vat-opt" onchange="renderRight()">
+              <option value="exclude">VAT 별도</option>
+              <option value="include">VAT 포함</option>
+            </select>
+          </div>
+        </div>
       </div>
-      <div class="field-row">
-        <div class="field"><label>제출일</label><input id="est-date" type="date" oninput="render()"></div>
-        <div class="field"><label>VAT</label>
-          <select id="vat-opt" onchange="render()">
-            <option value="include">VAT 포함</option>
-            <option value="exclude">VAT 별도</option>
-          </select>
+      <div class="lp-section">
+        <div class="lp-title">목표 마진율</div>
+        <div class="margin-row">
+          <label>마진율</label>
+          <input type="range" id="margin-sl" min="5" max="50" value="25" oninput="onMarginChange()">
+          <span class="margin-val" id="margin-disp">25%</span>
+        </div>
+      </div>
+      <div class="lp-section" style="padding-bottom:10px">
+        <div class="lp-title">공정 추가</div>
+        <div class="search-wrap" id="sw">
+          <span class="search-icon">🔍</span>
+          <input id="search-input" placeholder="검색... (예: 철거, 경량, 데코타일)" oninput="onSearch()" onfocus="onSearch()" autocomplete="off">
+          <div class="dropdown" id="dropdown"></div>
+        </div>
+      </div>
+      <div class="cat-tags" id="cat-tags"></div>
+      <div class="items-count">추가 항목 <span id="item-count" style="color:var(--accent)">0</span>개</div>
+      <div class="items-list" id="items-list">
+        <div class="empty-st" id="empty-left">
+          <div class="empty-icon">📋</div>
+          <p style="font-size:12px;line-height:1.6;color:var(--text3)">검색하거나 카테고리를<br>눌러 공정을 추가하세요</p>
         </div>
       </div>
     </div>
-
-    <div class="section">
-      <div class="sec-title">목표 마진율</div>
-      <div class="margin-row">
-        <label>마진율</label>
-        <input type="range" id="margin-slider" min="5" max="50" value="25" oninput="onMarginChange()">
-        <span class="margin-val" id="margin-disp">25%</span>
-      </div>
-      <div style="font-size:10px;color:var(--text3);margin-top:6px">단가 입력시 이 비율로 고객 견적가 자동 계산됩니다</div>
-    </div>
-
-    <div class="section" style="padding-bottom:10px">
-      <div class="sec-title">공정 추가</div>
-      <div class="search-wrap" id="search-wrap">
-        <span class="search-icon">🔍</span>
-        <input id="search-input" placeholder="공정 검색... (예: 철거, 경량, 데코타일)" oninput="onSearch()" onfocus="onSearch()" autocomplete="off">
-        <div class="dropdown" id="dropdown"></div>
-      </div>
-    </div>
-
-    <div class="cat-tags" id="cat-tags"></div>
-
-    <div class="item-count">추가된 항목 <span id="item-count" style="color:var(--accent)">0</span>개</div>
-    <div class="items-list" id="items-list">
-      <div class="empty-state" id="empty-left">
-        <div class="empty-icon">📋</div>
-        <p>검색하거나 카테고리를 눌러<br>공정을 추가하세요</p>
+    <div class="right-panel" id="right-panel">
+      <div class="empty-st" id="empty-right" style="height:70vh">
+        <div class="empty-icon">🏗</div>
+        <p style="font-size:12px;line-height:1.6;color:var(--text3)">왼쪽에서 공정을 추가하면<br>견적서가 자동 생성됩니다</p>
       </div>
     </div>
   </div>
 
-  <!-- 오른쪽 -->
-  <div class="right" id="right-panel">
-    <div class="empty-state" id="empty-right" style="height:70vh">
-      <div class="empty-icon">🏗</div>
-      <p>왼쪽에서 공정 항목을 추가하면<br>견적서 미리보기가 나타납니다</p>
+  <!-- 견적 목록 -->
+  <div class="page list-page" id="page-list">
+    <div class="list-header">
+      <h2>📁 저장된 견적 목록</h2>
+      <button class="btn btn-accent" onclick="loadEstimates()">🔄 새로고침</button>
+    </div>
+    <div class="estimates-grid" id="estimates-grid">
+      <div class="loading-card">로딩중...</div>
     </div>
   </div>
-</div><!-- /.main -->
-</div><!-- /#page-estimate -->
 
-<!-- 단가 비교 분석 페이지 -->
-<div class="page" id="page-compare" style="height:calc(100vh - 97px);overflow:hidden">
-  <div class="cmp-page" id="cmp-content">
-    <div class="cmp-header">
-      <h2>📊 단가 비교 분석</h2>
-      <p>본태디자인 과거 현장 실적 + 조달청 표준 공사단가 기준으로 현재 견적 단가를 비교합니다</p>
+  <!-- 단가표 -->
+  <div class="page price-page" id="page-price">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <h2 style="font-size:18px;font-weight:700">💰 단가표</h2>
+      <button class="btn btn-accent" onclick="openPriceAddModal()">＋ 단가 추가</button>
     </div>
-
-    <div class="cmp-filter-bar">
-      <select id="cmp-cat-filter" onchange="renderCompare()">
-        <option value="all">전체 공종</option>
-        <option value="철거">철거/가설</option>
-        <option value="경량">경량/목공</option>
-        <option value="전기">전기</option>
-        <option value="데코타일">바닥 (데코타일/마루)</option>
-        <option value="도장">도장</option>
-        <option value="도배">도배/필름</option>
-        <option value="타일">타일</option>
-        <option value="가구">가구</option>
+    <div class="price-filter">
+      <select id="price-cat-filter" onchange="renderPriceTable()">
+        <option value="">전체 공종</option>
       </select>
-      <div class="legend">
-        <span><span class="legend-dot" style="background:var(--accent)"></span>본태디자인 실적 평균</span>
-        <span><span class="legend-dot" style="background:var(--green)"></span>조달청 표준단가</span>
-        <span><span class="legend-dot" style="background:var(--yellow)"></span>현재 작성 견적</span>
-      </div>
+      <input id="price-search" placeholder="🔍 품명 검색..." oninput="renderPriceTable()" style="width:200px">
     </div>
-
-    <!-- 인사이트 카드 -->
-    <div class="insight-grid" id="insight-grid"></div>
-
-    <!-- 비교 테이블 -->
-    <div class="cmp-table-card">
-      <div class="cmp-table-header">
-        <h3>공정별 단가 3-way 비교표</h3>
-        <span>단위: 원/PY 또는 원/M2 기준 환산값</span>
+    <div class="price-table-wrap">
+      <div class="price-tbl-hdr">
+        <h3>단가 목록</h3>
+        <span id="price-count" style="font-size:11px;color:var(--text3)"></span>
       </div>
-      <table class="cmp-tbl">
-        <thead>
-          <tr>
-            <th style="width:18%">공종</th>
-            <th style="width:20%">항목</th>
-            <th class="cmp-num" style="width:14%">본태 실적평균</th>
-            <th class="cmp-num" style="width:14%">조달청 표준단가</th>
-            <th class="cmp-num" style="width:14%">현재 견적</th>
-            <th class="cmp-num" style="width:10%">실적 대비</th>
-            <th class="cmp-num" style="width:10%">표준 대비</th>
-          </tr>
-        </thead>
-        <tbody id="cmp-table-body"></tbody>
+      <table class="ptbl">
+        <thead><tr>
+          <th>공종</th><th>품명</th><th>규격/비고</th><th>단위</th>
+          <th class="ptbl-num">단가</th><th>업체</th><th></th>
+        </tr></thead>
+        <tbody id="price-tbody"></tbody>
       </table>
     </div>
+  </div>
 
-    <!-- 현장별 실적 히스토리 -->
-    <div class="cmp-table-card">
-      <div class="cmp-table-header">
-        <h3>🏗 본태디자인 현장별 공종 실적 (20개 현장)</h3>
-        <span>재료비 + 노무비 합계 기준</span>
+  <!-- 업체 목록 -->
+  <div class="page vendor-page" id="page-vendor">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <h2 style="font-size:18px;font-weight:700">🏢 업체 목록</h2>
+      <button class="btn btn-accent" onclick="openVendorAddModal()">＋ 업체 추가</button>
+    </div>
+    <div class="vendor-grid" id="vendor-grid">
+      <div class="loading-card">로딩중...</div>
+    </div>
+  </div>
+
+</div><!-- .app -->
+
+<!-- 공정 추가 모달 -->
+<div class="overlay" id="add-modal">
+  <div class="modal">
+    <div class="modal-hdr"><h3>공정 추가</h3><button class="m-close" onclick="closeModal('add-modal')">×</button></div>
+    <div class="modal-body">
+      <div class="m-row">
+        <div class="m-field"><label class="m-label">공종</label><select id="m-cat" class="m-select"></select></div>
+        <div class="m-field"><label class="m-label">단위</label>
+          <select id="m-unit" class="m-select">
+            <option>PY</option><option>M2</option><option>M</option><option>SET</option>
+            <option>LOT</option><option>식</option><option>인</option><option>일</option>
+            <option>EA</option><option>박스</option><option>롤</option><option>짝</option>
+            <option>TON</option><option>JP</option><option>자(30cm)</option>
+          </select>
+        </div>
       </div>
-      <table class="cmp-tbl">
-        <thead>
-          <tr>
-            <th>현장명</th>
-            <th>공종</th>
-            <th class="cmp-num">재료비</th>
-            <th class="cmp-num">노무비</th>
-            <th class="cmp-num">합계</th>
-            <th class="cmp-num">면적(PY)</th>
-            <th class="cmp-num">PY당 단가</th>
-          </tr>
-        </thead>
-        <tbody id="history-body"></tbody>
-      </table>
+      <div class="m-field"><label class="m-label">작업명</label><input id="m-name" class="m-input" placeholder="예) 경량천장 공사"></div>
+      <div class="m-row">
+        <div class="m-field"><label class="m-label">재료비 (단가)</label><input id="m-mat" type="number" class="m-input" placeholder="0" step="1000"></div>
+        <div class="m-field"><label class="m-label">노무비 (단가)</label><input id="m-lab" type="number" class="m-input" placeholder="0" step="1000"></div>
+      </div>
+      <div class="m-row">
+        <div class="m-field"><label class="m-label">담당 업체</label><input id="m-vendor" class="m-input" placeholder="예) bd디자인"></div>
+        <div class="m-field"><label class="m-label">규격/메모</label><input id="m-spec" class="m-input" placeholder="예) 65형 양면 2PLY"></div>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn" onclick="closeModal('add-modal')">취소</button>
+      <button class="btn btn-accent" onclick="saveAdd()">추가</button>
     </div>
   </div>
 </div>
 
+<!-- 단가 추가/수정 모달 -->
+<div class="overlay" id="price-modal">
+  <div class="modal">
+    <div class="modal-hdr"><h3 id="price-modal-title">단가 추가</h3><button class="m-close" onclick="closeModal('price-modal')">×</button></div>
+    <div class="modal-body">
+      <div class="m-row">
+        <div class="m-field"><label class="m-label">공종</label><input id="pm-cat" class="m-input" placeholder="예) 경량"></div>
+        <div class="m-field"><label class="m-label">단위</label><input id="pm-unit" class="m-input" placeholder="예) M2"></div>
+      </div>
+      <div class="m-field"><label class="m-label">품명</label><input id="pm-name" class="m-input"></div>
+      <div class="m-field"><label class="m-label">규격/비고</label><input id="pm-spec" class="m-input"></div>
+      <div class="m-row">
+        <div class="m-field"><label class="m-label">단가</label><input id="pm-price" type="number" class="m-input" step="1000"></div>
+        <div class="m-field"><label class="m-label">업체명</label><input id="pm-vendor" class="m-input"></div>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn" onclick="closeModal('price-modal')">취소</button>
+      <button class="btn btn-accent" onclick="savePriceItem()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 업체 추가 모달 -->
+<div class="overlay" id="vendor-modal">
+  <div class="modal">
+    <div class="modal-hdr"><h3>업체 추가</h3><button class="m-close" onclick="closeModal('vendor-modal')">×</button></div>
+    <div class="modal-body">
+      <div class="m-row">
+        <div class="m-field"><label class="m-label">공종</label><input id="vm-cat" class="m-input" placeholder="예) 전기"></div>
+        <div class="m-field"><label class="m-label">상호</label><input id="vm-company" class="m-input"></div>
+      </div>
+      <div class="m-row">
+        <div class="m-field"><label class="m-label">담당자</label><input id="vm-name" class="m-input"></div>
+        <div class="m-field"><label class="m-label">전화번호</label><input id="vm-phone" class="m-input" placeholder="010-0000-0000"></div>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn" onclick="closeModal('vendor-modal')">취소</button>
+      <button class="btn btn-accent" onclick="saveVendor()">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-// ── 단가 DB (업체리스트.xlsx 전체)
-const DB = [
-  {cat:'철거',name:'천정 일반텍스 철거',spec:'',unit:'PY',mat:55000,lab:0,vendor:'세영철거'},
-  {cat:'철거',name:'천정 텍스+G/B 1PLY 철거',spec:'',unit:'PY',mat:65000,lab:0,vendor:'세영철거'},
-  {cat:'철거',name:'벽체 H2400 철거',spec:'',unit:'M',mat:100000,lab:0,vendor:'세영철거'},
-  {cat:'철거',name:'바닥 데코타일 철거',spec:'',unit:'PY',mat:28000,lab:0,vendor:'세영철거'},
-  {cat:'철거',name:'바닥 타일 철거',spec:'',unit:'PY',mat:55000,lab:0,vendor:'세영철거'},
-  {cat:'철거',name:'면갈이',spec:'',unit:'PY',mat:15000,lab:0,vendor:'세영철거'},
-  {cat:'철거',name:'폐기물 반출',spec:'1TON',unit:'차',mat:0,lab:0,vendor:'세영철거(윤영환)'},
-  {cat:'가설',name:'자재운반',spec:'',unit:'인',mat:0,lab:150000,vendor:''},
-  {cat:'가설',name:'준공청소',spec:'',unit:'M2',mat:1500,lab:4500,vendor:'현대청소/박태자'},
-  {cat:'경량',name:'천정 LGS+단면 G/B 2PLY',spec:'',unit:'M2',mat:12000,lab:12000,vendor:'bd디자인'},
-  {cat:'경량',name:'천정 텍스위 G/B 1PLY',spec:'',unit:'M2',mat:4500,lab:4500,vendor:'bd디자인'},
-  {cat:'경량',name:'천정 LGS+텍스 1PLY',spec:'',unit:'M2',mat:12500,lab:12500,vendor:'bd디자인'},
-  {cat:'경량',name:'천정 LGS+SMC 300×600',spec:'',unit:'M2',mat:22500,lab:22500,vendor:'bd디자인'},
-  {cat:'경량',name:'천정 LGS+SMC 600×600',spec:'',unit:'M2',mat:20000,lab:20000,vendor:'bd디자인'},
-  {cat:'경량',name:'30형 STUD+G/B 단면 2PLY',spec:'',unit:'M2',mat:17000,lab:17000,vendor:'bd디자인'},
-  {cat:'경량',name:'50형 STUD+G/B 단면 2PLY',spec:'',unit:'M2',mat:17000,lab:17000,vendor:'bd디자인'},
-  {cat:'경량',name:'65형 STUD+G/B 양면 2PLY',spec:'',unit:'M2',mat:18000,lab:18000,vendor:'bd디자인'},
-  {cat:'경량',name:'65형 STUD+G/B 양면+그라스울',spec:'',unit:'M2',mat:23000,lab:23000,vendor:'bd디자인'},
-  {cat:'경량',name:'100형 STUD+G/B 양면 2PLY',spec:'',unit:'M2',mat:21000,lab:21000,vendor:'bd디자인'},
-  {cat:'경량',name:'100형 STUD+G/B 양면+그라스울',spec:'',unit:'M2',mat:26000,lab:26000,vendor:'bd디자인'},
-  {cat:'경량',name:'커튼박스 (갈바)',spec:'',unit:'M',mat:20000,lab:20000,vendor:'bd디자인'},
-  {cat:'목공',name:'각재트러스(다루끼)+G/B 2PLY 천정',spec:'실행가',unit:'M2',mat:5500,lab:5500,vendor:''},
-  {cat:'목공',name:'각재트러스(투바이)+G/B 2PLY 천정',spec:'실행가',unit:'M2',mat:8750,lab:8750,vendor:''},
-  {cat:'목공',name:'각재트러스(다루끼)+G/B 단면 벽체',spec:'실행가',unit:'M2',mat:6500,lab:6500,vendor:''},
-  {cat:'목공',name:'각재트러스(투바이)+G/B 단면 벽체',spec:'실행가',unit:'M2',mat:9000,lab:9000,vendor:''},
-  {cat:'목공',name:'각재트러스(투바이)+G/B 양면 벽체',spec:'실행가',unit:'M2',mat:12500,lab:12500,vendor:''},
-  {cat:'목공',name:'각재트러스(투바이)+G/B 양면+그라스울',spec:'실행가',unit:'M2',mat:16500,lab:16500,vendor:''},
-  {cat:'목공',name:'기공/반장 인건비',spec:'',unit:'일',mat:0,lab:300000,vendor:'김학영/조현국/허경원'},
-  {cat:'목공',name:'장비대 (반장수당)',spec:'',unit:'일',mat:0,lab:130000,vendor:''},
-  {cat:'목공',name:'ABS도어 설치 (문+틀)',spec:'도어만 설치',unit:'SET',mat:0,lab:40000,vendor:'문목수'},
-  {cat:'목공',name:'슬라이딩도어 (50 양댐퍼)',spec:'2100×900 기준',unit:'SET',mat:42500,lab:42500,vendor:'인준'},
-  {cat:'목공',name:'ABS도어+틀',spec:'110문틀/하드웨어포함',unit:'SET',mat:100000,lab:100000,vendor:'인준'},
-  {cat:'데코타일',name:'데코타일 600×600 (비메이커)',spec:'유니,대진 등',unit:'PY',mat:12500,lab:12500,vendor:''},
-  {cat:'데코타일',name:'데코타일 450×450 (비메이커)',spec:'',unit:'PY',mat:12500,lab:12500,vendor:''},
-  {cat:'데코타일',name:'데코타일 600×600 (KCC)',spec:'',unit:'PY',mat:13000,lab:13000,vendor:''},
-  {cat:'데코타일',name:'데코타일 600×600 (LG)',spec:'',unit:'PY',mat:14000,lab:14000,vendor:''},
-  {cat:'데코타일',name:'데코타일 인건비',spec:'부자재포함',unit:'PY',mat:0,lab:15000,vendor:'김병원'},
-  {cat:'장판',name:'장판 1.8T (인건비포함)',spec:'',unit:'PY',mat:25000,lab:0,vendor:'김병원'},
-  {cat:'장판',name:'장판 2.2T',spec:'',unit:'PY',mat:41000,lab:0,vendor:''},
-  {cat:'장판',name:'장판 2.7T',spec:'',unit:'PY',mat:54000,lab:0,vendor:''},
-  {cat:'장판',name:'장판 3.2T',spec:'',unit:'PY',mat:65000,lab:0,vendor:''},
-  {cat:'장판',name:'장판 4.5T',spec:'',unit:'PY',mat:85000,lab:0,vendor:''},
-  {cat:'마루',name:'강화마루',spec:'',unit:'PY',mat:37500,lab:37500,vendor:'동화마루(변경수)'},
-  {cat:'마루',name:'강마루',spec:'',unit:'PY',mat:47500,lab:47500,vendor:'동화마루(변경수)'},
-  {cat:'타일',name:'타일 600×600',spec:'',unit:'박스',mat:23000,lab:0,vendor:'까사타일'},
-  {cat:'타일',name:'타일 300×300',spec:'',unit:'박스',mat:18000,lab:0,vendor:'까사타일'},
-  {cat:'타일',name:'타일 인건비',spec:'',unit:'PY',mat:0,lab:80000,vendor:'제이타일/최종영/장세현'},
-  {cat:'도배',name:'합지 도배',spec:'1롤 5평',unit:'롤',mat:18000,lab:0,vendor:'큐인테리어'},
-  {cat:'도배',name:'실크 도배',spec:'1롤 5평',unit:'롤',mat:38000,lab:0,vendor:'큐인테리어'},
-  {cat:'도배',name:'도배 인건비',spec:'',unit:'인',mat:0,lab:300000,vendor:'큐인테리어'},
-  {cat:'도배',name:'도배 부자재',spec:'',unit:'품',mat:40000,lab:0,vendor:''},
-  {cat:'필름',name:'비방염 필름',spec:'',unit:'M2',mat:25000,lab:0,vendor:'화이트필름'},
-  {cat:'필름',name:'방염 필름',spec:'',unit:'M2',mat:29000,lab:0,vendor:'화이트필름'},
-  {cat:'필름',name:'문+틀 필름',spec:'',unit:'짝',mat:180000,lab:0,vendor:'화이트필름'},
-  {cat:'필름',name:'문+틀 필름 (골짜기)',spec:'',unit:'짝',mat:200000,lab:0,vendor:'화이트필름'},
-  {cat:'필름난방',name:'전기판넬',spec:'',unit:'PY',mat:75000,lab:0,vendor:'대호전기판넬'},
-  {cat:'필름난방',name:'보호판',spec:'',unit:'PY',mat:30000,lab:0,vendor:'대호전기판넬'},
-  {cat:'도장',name:'수성페인트',spec:'',unit:'M2',mat:5000,lab:9000,vendor:'그린페인트/부자페인트'},
-  {cat:'도장',name:'스페셜페인트',spec:'',unit:'M2',mat:7000,lab:11000,vendor:'그린페인트'},
-  {cat:'준공청소',name:'준공청소',spec:'',unit:'PY',mat:0,lab:13000,vendor:'현대청소/박태자/클린어스'},
-  {cat:'전기',name:'CD관 배선',spec:'난연',unit:'M2',mat:12000,lab:12000,vendor:'가온E&C(서동민)'},
-  {cat:'전기',name:'SF관 배선',spec:'',unit:'M2',mat:15000,lab:15000,vendor:'가온E&C(서동민)'},
-  {cat:'전기',name:'CD관 배선',spec:'난연',unit:'M2',mat:10000,lab:10000,vendor:'김현태'},
-  {cat:'전기',name:'SF관 배선',spec:'',unit:'M2',mat:12500,lab:12500,vendor:'김현태'},
-  {cat:'전기',name:'조명기구 (LED)',spec:'',unit:'SET',mat:0,lab:0,vendor:'라이팅플랜'},
-  {cat:'가구',name:'상부장',spec:'',unit:'M',mat:220000,lab:0,vendor:'윤퍼니(윤창희)'},
-  {cat:'가구',name:'하부장',spec:'',unit:'M',mat:280000,lab:0,vendor:'윤퍼니(윤창희)'},
-  {cat:'가구',name:'붙박이장',spec:'',unit:'자(30cm)',mat:140000,lab:0,vendor:'윤퍼니(윤창희)'},
-  {cat:'가구',name:'오픈장 MDF',spec:'전체+10만',unit:'자(30cm)',mat:140000,lab:0,vendor:'윤퍼니'},
-  {cat:'가구',name:'인조대리석 (기본)',spec:'',unit:'M',mat:200000,lab:0,vendor:''},
-  {cat:'유리',name:'8T 강화유리',spec:'',unit:'JP',mat:5500,lab:0,vendor:'서원디자인'},
-  {cat:'유리',name:'12T 강화유리',spec:'',unit:'JP',mat:6000,lab:0,vendor:'서원디자인'},
-  {cat:'유리',name:'유리프레임 (SUS)',spec:'',unit:'SET',mat:0,lab:0,vendor:'서원디자인'},
-  {cat:'자동문',name:'비단열 AL 자동문',spec:'단열 25%추가',unit:'SET',mat:1500000,lab:0,vendor:'서원디자인'},
-  {cat:'자동문',name:'SUS 일반 자동문',spec:'1800×2300 외도어',unit:'SET',mat:1400000,lab:0,vendor:'서원디자인'},
-  {cat:'방화문',name:'갑종 방화문',spec:'900×2100 회색/틀포함',unit:'SET',mat:250000,lab:0,vendor:''},
-  {cat:'방화문',name:'을종 방화문',spec:'도어스토퍼 별도',unit:'SET',mat:220000,lab:0,vendor:''},
-  {cat:'방수',name:'우레탄 방수',spec:'12~15만 현장따라 상이',unit:'PY',mat:120000,lab:0,vendor:'이중환'},
-  {cat:'방수',name:'액체 방수',spec:'',unit:'PY',mat:50000,lab:0,vendor:'이중환'},
-  {cat:'설비',name:'직배수 (소켓 앵글벨브)',spec:'',unit:'SET',mat:50000,lab:50000,vendor:'가야설비/뉴진국설비'},
-  {cat:'덕트',name:'스파이럴직관 D250',spec:'',unit:'M',mat:15000,lab:18000,vendor:'아산덕트/서문공조'},
-  {cat:'덕트',name:'후드 서스 W1200',spec:'',unit:'SET',mat:350000,lab:100000,vendor:'아산덕트'},
-  {cat:'덕트',name:'후드 서스 W1500',spec:'',unit:'SET',mat:450000,lab:100000,vendor:'아산덕트'},
-  {cat:'덕트',name:'후드 서스 W1800',spec:'',unit:'SET',mat:550000,lab:100000,vendor:'아산덕트'},
-  {cat:'덕트',name:'후드 서스 W2100',spec:'',unit:'SET',mat:750000,lab:100000,vendor:'아산덕트'},
-  {cat:'덕트',name:'시로코팬 1마력',spec:'',unit:'SET',mat:250000,lab:0,vendor:'아산덕트'},
-  {cat:'바닥',name:'에폭시코팅',spec:'',unit:'PY',mat:30000,lab:0,vendor:'노블콘(유광진)'},
-  {cat:'바닥',name:'에폭시라이닝',spec:'2~10mm',unit:'PY',mat:100000,lab:0,vendor:'노블콘'},
-  {cat:'바닥',name:'마블에폭시',spec:'',unit:'PY',mat:130000,lab:0,vendor:'노블콘'},
-  {cat:'바닥',name:'악세스플로어 600×600',spec:'지지대,프레임포함',unit:'M2',mat:110000,lab:0,vendor:''},
-  {cat:'샷시',name:'샷시(일반바) 1000×1000 단창',spec:'24T LX',unit:'SET',mat:148000,lab:0,vendor:'LX하우시스'},
-  {cat:'샷시',name:'샷시(일반바) 1500×1200 단창',spec:'24T LX',unit:'SET',mat:221000,lab:0,vendor:'LX하우시스'},
-  {cat:'샷시',name:'샷시(일반바) 1800×2100 단창',spec:'24T LX',unit:'SET',mat:391000,lab:0,vendor:'LX하우시스'},
-  {cat:'샷시',name:'샷시(일반바) 1800×2100 이중창',spec:'LX',unit:'SET',mat:710000,lab:0,vendor:'LX하우시스'},
-  {cat:'샷시',name:'샷시(일반바) 1000×1000 단창',spec:'청암',unit:'SET',mat:100000,lab:0,vendor:'청암홈윈도우'},
-  {cat:'샷시',name:'샷시(일반바) 1800×2100 단창',spec:'청암',unit:'SET',mat:339000,lab:0,vendor:'청암홈윈도우'},
-  {cat:'기타',name:'간판/사인물',spec:'별도',unit:'LOT',mat:0,lab:0,vendor:'골드간판(박금재)'},
-  {cat:'기타',name:'소방 공사',spec:'',unit:'식',mat:0,lab:0,vendor:'하나소방'},
-  {cat:'기타',name:'CCTV/음향기기',spec:'',unit:'식',mat:0,lab:0,vendor:'퍼니판(김민우)'},
-  {cat:'기타',name:'에어컨 설치',spec:'',unit:'대',mat:0,lab:0,vendor:'서부냉방(임상빈)'},
-  {cat:'기타',name:'블라인드',spec:'',unit:'식',mat:0,lab:0,vendor:'사랑나무'},
-  {cat:'기타',name:'직접입력',spec:'품명/단가 직접 입력',unit:'식',mat:0,lab:0,vendor:''},
-];
+// ══════════════════════════════════════════════════════════
+// ⚙️  SUPABASE 설정 — 아래 두 값을 교체하세요
+// ══════════════════════════════════════════════════════════
+const SUPABASE_URL = 'https://oceaasgkgjwohqipiwba.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9jZWFhc2drZ2p3b2hxaXBpd2JhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkwMTg5NDMsImV4cCI6MjA5NDU5NDk0M30.Hq9KzeFOn3tb7R2-UzInoW511PWb6ZIG7UocGioH4vw';
+const PASSWORD     = 'bontae2025';  // 🔑 비밀번호 (여기서 변경)
 
-const CATS = [...new Set(DB.map(d=>d.cat))];
-let items=[], idSeq=0, marginRate=25;
+// ── Supabase API 헬퍼
+async function sbFetch(endpoint, options={}) {
+  const url = `${SUPABASE_URL}/rest/v1/${endpoint}`;
+  const headers = {
+    'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${SUPABASE_KEY}`,
+    'Content-Type': 'application/json',
+    'Prefer': 'return=representation',
+    ...options.headers
+  };
+  const res = await fetch(url, { ...options, headers });
+  if (!res.ok) throw new Error(await res.text());
+  const text = await res.text();
+  return text ? JSON.parse(text) : [];
+}
+const sbGet    = (t, q='')        => sbFetch(`${t}?${q}&order=id`);
+const sbPost   = (t, data)        => sbFetch(t, { method:'POST', body:JSON.stringify(data) });
+const sbPatch  = (t, id, data)    => sbFetch(`${t}?id=eq.${id}`, { method:'PATCH', body:JSON.stringify(data) });
+const sbDelete = (t, id)          => sbFetch(`${t}?id=eq.${id}`, { method:'DELETE' });
 
-// 날짜 기본값
-document.getElementById('est-date').value = new Date().toISOString().split('T')[0];
+// ── 로컬 상태
+let priceDB = [], vendors = [], estimates = [];
+let items = [], idSeq = 0, marginRate = 25, editPriceId = null;
+const UNITS = ['PY','M2','M','SET','LOT','식','인','일','EA','박스','롤','짝','TON','JP','자(30cm)'];
 
-// 카테고리 태그 생성
-const tagContainer = document.getElementById('cat-tags');
-CATS.forEach(cat=>{
-  const b=document.createElement('button');
-  b.className='cat-tag'; b.textContent=cat;
-  b.onclick=()=>{ document.getElementById('search-input').value=cat; onSearch(); document.getElementById('search-input').focus(); };
-  tagContainer.appendChild(b);
-});
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+const ds = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+const calcQuote = cost => cost>0 ? Math.round(cost/(1-marginRate/100)/10000)*10000 : 0;
+const nextId = () => Math.max(0,...items.map(i=>i.id))+1;
 
-function onMarginChange(){
-  marginRate=parseInt(document.getElementById('margin-slider').value);
-  document.getElementById('margin-disp').textContent=marginRate+'%';
-  items.forEach(it=>{ if(!it.manualQuote) it.quote=calcQuote(it.cost); });
-  render();
+// ══════════════════════════════════════════════════════════
+// 로그인
+// ══════════════════════════════════════════════════════════
+document.getElementById('est-date').value = ds(TODAY);
+
+function doLogin() {
+  const pw = document.getElementById('pw-input').value;
+  if (pw === PASSWORD) {
+    document.getElementById('login-wrap').style.display = 'none';
+    document.getElementById('app').classList.add('show');
+    initApp();
+  } else {
+    document.getElementById('login-error').textContent = '비밀번호가 틀렸습니다.';
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+  }
+}
+document.getElementById('pw-input').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+function doLogout() {
+  if(!confirm('로그아웃 하시겠어요?')) return;
+  document.getElementById('login-wrap').style.display = 'flex';
+  document.getElementById('app').classList.remove('show');
+  document.getElementById('pw-input').value = '';
+  document.getElementById('login-error').textContent = '';
 }
 
-function calcQuote(cost){ return cost>0 ? Math.round(cost/(1-marginRate/100)/10000)*10000 : 0; }
-function fmt(n){ return Math.round(n).toLocaleString('ko-KR'); }
+// ══════════════════════════════════════════════════════════
+// 앱 초기화
+// ══════════════════════════════════════════════════════════
+async function initApp() {
+  setDbStatus('loading','연결중...');
+  try {
+    await Promise.all([loadPriceDB(), loadVendors()]);
+    setDbStatus('connected','DB 연결됨');
+    buildCatTags();
+    buildCatFilter();
+    renderVendors();
+  } catch(e) {
+    setDbStatus('disconnected','오프라인');
+    loadLocalFallback();
+    showToast('DB 연결 실패 — 로컬 데이터로 실행합니다');
+  }
+}
 
-function onSearch(){
-  const q=document.getElementById('search-input').value.trim().toLowerCase();
-  const dd=document.getElementById('dropdown');
-  if(!q){dd.classList.remove('show');return;}
-  const results=DB.filter(d=>
-    d.cat.includes(q)||d.name.toLowerCase().includes(q)||
-    d.spec.toLowerCase().includes(q)||d.vendor.toLowerCase().includes(q)
+function setDbStatus(type, txt) {
+  const el = document.getElementById('db-status');
+  el.className = 'db-status ' + type;
+  document.getElementById('db-status-txt').textContent = txt;
+}
+
+// ══════════════════════════════════════════════════════════
+// 단가 DB 로드
+// ══════════════════════════════════════════════════════════
+async function loadPriceDB() {
+  priceDB = await sbGet('price_items', 'select=*');
+  renderPriceTable();
+}
+
+async function loadVendors() {
+  vendors = await sbGet('vendors', 'select=*');
+  renderVendors();
+}
+
+async function loadEstimates() {
+  document.getElementById('estimates-grid').innerHTML = '<div class="loading-card">로딩중...</div>';
+  try {
+    estimates = await sbGet('estimates', 'select=*&order=created_at.desc');
+    renderEstimateList();
+  } catch(e) {
+    document.getElementById('estimates-grid').innerHTML = '<div class="loading-card">불러오기 실패</div>';
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// 오프라인 폴백 (Supabase 없을 때)
+// ══════════════════════════════════════════════════════════
+function loadLocalFallback() {
+  priceDB = FALLBACK_PRICES;
+  vendors = FALLBACK_VENDORS;
+  buildCatTags();
+  buildCatFilter();
+  renderPriceTable();
+  renderVendors();
+}
+
+// ══════════════════════════════════════════════════════════
+// 탭 전환
+// ══════════════════════════════════════════════════════════
+function switchTab(t) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+t).classList.add('active');
+  document.getElementById('tab-'+t).classList.add('active');
+  if(t==='list') loadEstimates();
+}
+
+// ══════════════════════════════════════════════════════════
+// 견적 작성
+// ══════════════════════════════════════════════════════════
+function buildCatTags() {
+  const cats = [...new Set(priceDB.map(d=>d.cat))].filter(Boolean);
+  const el = document.getElementById('cat-tags');
+  el.innerHTML = cats.map(c=>`<button class="cat-tag" onclick="filterCat('${c}')">${c}</button>`).join('');
+}
+
+function filterCat(cat) {
+  document.getElementById('search-input').value = cat;
+  onSearch();
+  document.getElementById('search-input').focus();
+}
+
+function onSearch() {
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  const dd = document.getElementById('dropdown');
+  if(!q) { dd.classList.remove('show'); return; }
+  const results = priceDB.filter(d =>
+    (d.cat||'').toLowerCase().includes(q) ||
+    (d.name||'').toLowerCase().includes(q) ||
+    (d.spec||'').toLowerCase().includes(q) ||
+    (d.vendor||'').toLowerCase().includes(q)
   ).slice(0,20);
-  if(!results.length){dd.classList.remove('show');return;}
-  dd.innerHTML=results.map(d=>`
-    <div class="drop-item" onclick="selectDB(${DB.indexOf(d)})">
+  if(!results.length) { dd.classList.remove('show'); return; }
+  dd.innerHTML = results.map(d=>`
+    <div class="drop-item" onclick="addFromDB(${priceDB.indexOf(d)})">
       <div class="di-left">
-        <div class="di-cat">${d.cat}</div>
-        <div class="di-name">${d.name}</div>
+        <div class="di-cat">${d.cat||''}</div>
+        <div class="di-name">${d.name||''}</div>
         ${d.spec?`<div class="di-sub">${d.spec}</div>`:''}
         ${d.vendor?`<div class="di-sub">📦 ${d.vendor}</div>`:''}
       </div>
-      <div class="di-price">${(d.mat+d.lab)>0?(d.mat+d.lab).toLocaleString()+'원/'+d.unit:'단가입력'}</div>
+      <div class="di-price">${d.price?d.price.toLocaleString()+'원/'+d.unit:'직접입력'}</div>
     </div>
   `).join('');
   dd.classList.add('show');
 }
 
-function selectDB(idx){
-  const d=DB[idx];
-  addItem(d.cat,d.name,d.spec,d.unit,d.mat,d.lab,d.vendor);
+function addFromDB(idx) {
+  const d = priceDB[idx];
+  const mat = Math.round((d.price||0)/2);
+  const lab = (d.price||0) - mat;
+  items.push({
+    id:nextId(), cat:d.cat||'기타', name:d.name||'', spec:d.spec||'',
+    unit:d.unit||'식', mat, lab, qty:1,
+    cost:d.price||0, quote:calcQuote(d.price||0), vendor:d.vendor||'',
+    manualQuote:false
+  });
   document.getElementById('search-input').value='';
   document.getElementById('dropdown').classList.remove('show');
-}
-
-function addItem(cat,name,spec,unit,mat,lab,vendor){
-  const cost=mat+lab;
-  items.push({id:++idSeq,cat,name,spec,unit,mat,lab,qty:1,cost,quote:calcQuote(cost),vendor,manualQuote:false});
   render();
 }
 
-function removeItem(id){ items=items.filter(i=>i.id!==id); render(); }
+function onMarginChange() {
+  marginRate = parseInt(document.getElementById('margin-sl').value);
+  document.getElementById('margin-disp').textContent = marginRate+'%';
+  items.forEach(it=>{ if(!it.manualQuote) it.quote=calcQuote(it.cost); });
+  render();
+}
 
-function updateItem(id,field,val){
-  const it=items.find(i=>i.id===id); if(!it) return;
-  if(field==='qty'){it.qty=parseFloat(val)||0;}
-  else if(field==='mat'){it.mat=parseInt(val)||0;}
-  else if(field==='lab'){it.lab=parseInt(val)||0;}
-  else if(field==='unit'){it.unit=val; render(); return;}
-  else if(field==='quote'){it.quote=parseInt(val)||0; it.manualQuote=true; render(); return;}
+function updateItem(id, field, val) {
+  const it = items.find(i=>i.id===id); if(!it) return;
+  if(field==='qty') it.qty=parseFloat(val)||0;
+  else if(field==='mat') it.mat=parseInt(val)||0;
+  else if(field==='lab') it.lab=parseInt(val)||0;
+  else if(field==='unit') { it.unit=val; render(); return; }
+  else if(field==='quote') { it.quote=parseInt(val)||0; it.manualQuote=true; render(); return; }
   it.cost=(it.mat+it.lab)*it.qty;
   if(!it.manualQuote) it.quote=calcQuote(it.cost);
   render();
 }
 
-function clearAll(){if(confirm('초기화할까요?')){items=[];render();}}
+function removeItem(id) { items=items.filter(i=>i.id!==id); render(); }
 
-function render(){
+function render() {
   document.getElementById('item-count').textContent=items.length;
   const sl=document.getElementById('items-list');
   document.getElementById('empty-left').style.display=items.length?'none':'flex';
-  [...sl.querySelectorAll('.sel-card')].forEach(el=>el.remove());
-
+  [...sl.querySelectorAll('.item-card')].forEach(e=>e.remove());
   items.forEach(it=>{
-    const cost=it.cost, margin=it.quote>0?Math.round((it.quote-cost)/it.quote*100):0;
-    const bc=margin>=25?'badge-green':margin>=15?'badge-yellow':'badge-red';
-    const UNITS=['PY','M2','M','SET','LOT','식','인','일','차','EA','박스','롤','품','짝','TON','JP','개','자'];
-    const unitOpts=UNITS.map(u=>`<option value="${u}" ${it.unit===u?'selected':''}>${u}</option>`).join('');
-    // 현재 단위가 목록에 없으면 추가
-    const extraOpt=UNITS.includes(it.unit)?'':` <option value="${it.unit}" selected>${it.unit}</option>`;
-    const div=document.createElement('div'); div.className='sel-card';
+    const cost=it.cost, m=it.quote>0?Math.round((it.quote-cost)/it.quote*100):0;
+    const bc=m>=25?'b-green':m>=15?'b-yellow':'b-red';
+    const unitOpts=UNITS.map(u=>`<option ${it.unit===u?'selected':''}>${u}</option>`).join('');
+    const extraOpt=UNITS.includes(it.unit)?'':` <option selected>${it.unit}</option>`;
+    const div=document.createElement('div'); div.className='item-card';
     div.innerHTML=`
-      <div class="sc-top">
+      <div class="ic-top">
         <div>
-          <div class="sc-cat">${it.cat}</div>
-          <div class="sc-name">${it.name}</div>
-          ${it.spec?`<div class="sc-spec">${it.spec}</div>`:''}
+          <div class="ic-cat">${it.cat}</div>
+          <div class="ic-name">${it.name}</div>
+          ${it.spec?`<div class="ic-spec">${it.spec}</div>`:''}
         </div>
-        <button class="sc-del" onclick="removeItem(${it.id})">×</button>
+        <button class="ic-del" onclick="removeItem(${it.id})">×</button>
       </div>
-      <div class="sc-inputs">
-        <div class="sc-field"><label>재료비 (단가)</label><input class="editable" type="number" value="${it.mat}" step="1000" onchange="updateItem(${it.id},'mat',this.value)"></div>
-        <div class="sc-field"><label>노무비 (단가)</label><input class="editable" type="number" value="${it.lab}" step="1000" onchange="updateItem(${it.id},'lab',this.value)"></div>
-        <div class="sc-field">
-          <label>수량 &amp; 단위</label>
-          <div class="qty-row">
-            <input class="editable" type="number" value="${it.qty}" step="1" min="0" onchange="updateItem(${it.id},'qty',this.value)">
-            <select class="editable" onchange="updateItem(${it.id},'unit',this.value)">${extraOpt}${unitOpts}</select>
+      <div class="ic-fields">
+        <div class="ic-field"><label>재료비(단가)</label><input class="hi" type="number" value="${it.mat}" step="1000" onchange="updateItem(${it.id},'mat',this.value)"></div>
+        <div class="ic-field"><label>노무비(단가)</label><input class="hi" type="number" value="${it.lab}" step="1000" onchange="updateItem(${it.id},'lab',this.value)"></div>
+        <div class="ic-field"><label>수량 &amp; 단위</label>
+          <div class="qty-wrap">
+            <input type="number" value="${it.qty}" step="1" onchange="updateItem(${it.id},'qty',this.value)">
+            <select onchange="updateItem(${it.id},'unit',this.value)">${extraOpt}${unitOpts}</select>
           </div>
         </div>
       </div>
-      <div class="sc-inputs" style="margin-bottom:0">
-        <div class="sc-field" style="grid-column:1/3"><label>원가 합계</label><input type="number" value="${it.cost}" readonly style="color:var(--text3);cursor:default"></div>
-        <div class="sc-field"><label>고객 견적가 ✏</label><input class="editable" type="number" value="${it.quote}" step="10000" onchange="updateItem(${it.id},'quote',this.value)" style="border-color:var(--accent)"></div>
+      <div class="ic-fields" style="margin-bottom:0">
+        <div class="ic-field" style="grid-column:1/3"><label>원가 합계</label><input type="number" value="${it.cost}" readonly style="color:var(--text3);cursor:default"></div>
+        <div class="ic-field"><label>견적가 ✏</label><input class="hi" type="number" value="${it.quote}" step="10000" onchange="updateItem(${it.id},'quote',this.value)" style="border-color:var(--accent)"></div>
       </div>
-      <div class="sc-bottom" style="margin-top:7px">
+      <div class="ic-bot" style="margin-top:7px">
         <div>
-          <div class="sc-total">${fmt(it.quote)}원</div>
-          ${it.vendor?`<div class="sc-vendor">📦 ${it.vendor}</div>`:''}
+          <div class="ic-total">${fmt(it.quote)}원</div>
+          ${it.vendor?`<div class="ic-vendor">📦 ${it.vendor}</div>`:''}
         </div>
-        <span class="badge ${bc}">마진 ${margin}%</span>
-      </div>
-    `;
+        <span class="badge ${bc}">마진 ${m}%</span>
+      </div>`;
     sl.appendChild(div);
   });
   renderRight();
 }
 
-function renderRight(){
+function renderRight() {
   const rp=document.getElementById('right-panel');
   const empty=document.getElementById('empty-right');
-  [...rp.querySelectorAll('.sum-grid,.gauge-row,.preview-card')].forEach(el=>el.remove());
+  [...rp.querySelectorAll('.sum-grid,.gauge-row,.preview-card')].forEach(e=>e.remove());
   if(!items.length){empty.style.display='flex';return;}
   empty.style.display='none';
-
-  const totalCost=items.reduce((s,it)=>s+it.cost,0);
-  const totalQuote=items.reduce((s,it)=>s+it.quote,0);
-  const totalProfit=totalQuote-totalCost;
-  const totalMargin=totalQuote>0?Math.round(totalProfit/totalQuote*100):0;
+  const tCost=items.reduce((s,i)=>s+i.cost,0);
+  const tQuote=items.reduce((s,i)=>s+i.quote,0);
+  const tProfit=tQuote-tCost;
+  const tMargin=tQuote>0?Math.round(tProfit/tQuote*100):0;
   const vatInc=document.getElementById('vat-opt').value==='include';
-  const vatAmt=vatInc?0:Math.round(totalQuote*0.1/10000)*10000;
-  const grandTotal=totalQuote+vatAmt;
-  const mc=totalMargin>=25?'var(--green)':totalMargin>=15?'var(--yellow)':'var(--red)';
-  const msg=totalMargin>=25?'✅ 목표달성':totalMargin>=15?'⚠ 마진부족':'🚨 마진위험';
-
-  // 요약 카드
+  const vat=vatInc?0:Math.round(tQuote*0.1/10000)*10000;
+  const grand=tQuote+vat;
+  const mc=tMargin>=25?'var(--green)':tMargin>=15?'var(--yellow)':'var(--red)';
+  const msg=tMargin>=25?'✅ 목표달성':tMargin>=15?'⚠ 보강필요':'🚨 마진위험';
+  document.getElementById('prog-fill').style.width=Math.min(tMargin*2,100)+'%';
   const sg=document.createElement('div'); sg.className='sum-grid';
   sg.innerHTML=`
-    <div class="sum-card"><div class="sc-lbl">총 원가</div><div class="sc-num">${fmt(totalCost)}</div><div class="sc-hint">재료+노무 합계</div></div>
-    <div class="sum-card hl"><div class="sc-lbl">고객 견적가</div><div class="sc-num">${fmt(totalQuote)}</div><div class="sc-hint">VAT ${vatInc?'포함':'별도'}</div></div>
-    <div class="sum-card gn"><div class="sc-lbl">순수익</div><div class="sc-num" style="color:var(--green)">${fmt(totalProfit)}</div><div class="sc-hint">마진 ${totalMargin}%</div></div>
-    <div class="sum-card"><div class="sc-lbl">최종 합계</div><div class="sc-num" style="color:var(--yellow)">${fmt(grandTotal)}</div><div class="sc-hint">${vatInc?'VAT 포함':'VAT '+fmt(vatAmt)+'원'}</div></div>
-  `;
+    <div class="sum-card"><div class="sc-lbl">총 원가</div><div class="sc-num">${fmt(tCost)}</div><div class="sc-hint">재료+노무</div></div>
+    <div class="sum-card sc-hl"><div class="sc-lbl">고객 견적가</div><div class="sc-num">${fmt(tQuote)}</div><div class="sc-hint">VAT ${vatInc?'포함':'별도'}</div></div>
+    <div class="sum-card sc-gn"><div class="sc-lbl">순수익</div><div class="sc-num" style="color:var(--green)">${fmt(tProfit)}</div><div class="sc-hint">마진 ${tMargin}%</div></div>
+    <div class="sum-card"><div class="sc-lbl">최종 합계</div><div class="sc-num" style="color:var(--yellow)">${fmt(grand)}</div><div class="sc-hint">${vatInc?'VAT포함':'VAT '+fmt(vat)}</div></div>`;
   rp.insertBefore(sg,empty);
-
-  // 게이지
   const gr=document.createElement('div'); gr.className='gauge-row';
-  gr.innerHTML=`<span class="gauge-label">마진율</span><div class="gauge-track"><div class="gauge-fill" style="width:${Math.min(totalMargin*2,100)}%;background:${mc}"></div></div><span class="gauge-pct" style="color:${mc}">${totalMargin}%</span><span class="gauge-msg">${msg}</span>`;
+  gr.innerHTML=`<span style="font-size:11px;color:var(--text2)">마진율</span><div class="gauge-track"><div class="gauge-fill" style="width:${Math.min(tMargin*2,100)}%;background:${mc}"></div></div><span class="gauge-pct" style="color:${mc}">${tMargin}%</span><span class="gauge-msg">${msg}</span>`;
   rp.insertBefore(gr,empty);
-
-  // 견적서 미리보기
-  const pc=document.createElement('div'); pc.className='preview-card';
   const proj=document.getElementById('proj-name').value||'공사명 미입력';
   const cust=document.getElementById('cust-name').value||'-';
   const date=document.getElementById('est-date').value||'';
-
-  // 공종별 그룹
   const groups={};
   items.forEach(it=>{if(!groups[it.cat])groups[it.cat]=[];groups[it.cat].push(it);});
-
   let rows='';
-  Object.entries(groups).forEach(([cat,gitems])=>{
-    rows+=`<tr class="cat-group-row"><td colspan="6"><span class="td-cat-badge">${cat}</span></td></tr>`;
-    gitems.forEach(it=>{
-      const m=it.quote>0?Math.round((it.quote-it.cost)/it.quote*100):0;
-      const bc=m>=25?'badge-green':m>=15?'badge-yellow':'badge-red';
-      rows+=`<tr>
-        <td><div style="font-size:12px;font-weight:500">${it.name}</div>${it.spec?`<div style="font-size:9px;color:var(--text3)">${it.spec}</div>`:''}${it.vendor?`<div class="td-vendor">📦 ${it.vendor}</div>`:''}</td>
-        <td class="td-r">${it.qty}</td>
-        <td class="td-r" style="font-size:10px">${it.unit}</td>
-        <td class="td-r">${fmt(it.mat)}<br><span style="font-size:9px;color:var(--text3)">${fmt(it.lab)}</span></td>
-        <td class="td-r">${fmt(it.cost)}</td>
-        <td class="td-r"><div style="font-weight:600">${fmt(it.quote)}</div><div><span class="badge ${bc}" style="font-size:9px">+${m}%</span></div></td>
-      </tr>`;
+  Object.entries(groups).forEach(([cat,gi])=>{
+    rows+=`<tr class="cat-grp"><td colspan="5"><span class="td-cat">${cat}</span></td></tr>`;
+    gi.forEach(it=>{
+      const m2=it.quote>0?Math.round((it.quote-it.cost)/it.quote*100):0;
+      const bc2=m2>=25?'b-green':m2>=15?'b-yellow':'b-red';
+      rows+=`<tr><td><div style="font-weight:500;font-size:12px">${it.name}</div>${it.spec?`<div style="font-size:10px;color:var(--text3)">${it.spec}</div>`:''}${it.vendor?`<div style="font-size:9px;color:var(--text3)">📦${it.vendor}</div>`:''}</td><td class="td-r">${it.qty}<span style="font-size:9px;color:var(--text3)"> ${it.unit}</span></td><td class="td-r" style="font-size:11px">${fmt(it.mat)}<br><span style="font-size:9px;color:var(--text3)">${fmt(it.lab)}</span></td><td class="td-r">${fmt(it.cost)}</td><td class="td-r"><div style="font-weight:600">${fmt(it.quote)}</div><span class="badge ${bc2}" style="font-size:9px">+${m2}%</span></td></tr>`;
     });
   });
-
-  const indirect=Math.round(totalQuote*0.03/10000)*10000;
-  const mgmt=Math.round(totalQuote*0.05/10000)*10000;
-
+  const indirect=Math.round(tQuote*0.03/10000)*10000;
+  const mgmt=Math.round(tQuote*0.05/10000)*10000;
+  const pc=document.createElement('div'); pc.className='preview-card';
   pc.innerHTML=`
-    <div class="pc-header">
-      <div><div class="pc-title">📄 ${proj}</div><div class="pc-sub">고객: ${cust} | 견적일: ${date}</div></div>
-    </div>
-    <table class="est">
-      <thead><tr><th style="width:30%">항목</th><th style="width:8%;text-align:right">수량</th><th style="width:7%;text-align:right">단위</th><th style="width:18%;text-align:right">재료비/노무비</th><th style="width:17%;text-align:right">원가</th><th style="width:20%;text-align:right">견적가</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-    <div class="total-section">
-      <div class="total-row"><span class="tl-label">직접공사비 소계</span><span class="tl-val">${fmt(totalQuote)} 원</span></div>
-      <div class="total-row"><span class="tl-label">공과잡비 / 현장관리비 (3%)</span><span class="tl-val">${fmt(indirect)} 원</span></div>
-      <div class="total-row"><span class="tl-label">일반관리비 (5%)</span><span class="tl-val">${fmt(mgmt)} 원</span></div>
-      ${!vatInc?`<div class="total-row"><span class="tl-label">부가가치세 (VAT 10%)</span><span class="tl-val">${fmt(vatAmt)} 원</span></div>`:''}
-      <div class="total-row total-grand"><span class="tl-label">최종 합계</span><span class="tl-val">${fmt(grandTotal)} 원</span></div>
-    </div>
-  `;
+    <div class="pc-hdr"><div><div class="pc-title">📄 ${proj}</div><div class="pc-sub">고객: ${cust} | 견적일: ${date}</div></div></div>
+    <table class="est"><thead><tr><th style="width:32%">항목</th><th style="text-align:right;width:12%">수량</th><th style="text-align:right;width:18%">재료/노무</th><th style="text-align:right;width:18%">원가</th><th style="text-align:right;width:20%">견적가</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="total-sec">
+      <div class="total-row"><span class="tl">직접공사비 소계</span><span class="tv">${fmt(tQuote)} 원</span></div>
+      <div class="total-row"><span class="tl">공과잡비/관리비 (3%)</span><span class="tv">${fmt(indirect)} 원</span></div>
+      <div class="total-row"><span class="tl">일반관리비 (5%)</span><span class="tv">${fmt(mgmt)} 원</span></div>
+      ${!vatInc?`<div class="total-row"><span class="tl">부가가치세 (10%)</span><span class="tv">${fmt(vat)} 원</span></div>`:''}
+      <div class="total-row total-grand"><span class="tl">최종 합계</span><span class="tv">${fmt(grand)} 원</span></div>
+    </div>`;
   rp.insertBefore(pc,empty);
 }
 
-// ── 엑셀 다운로드 (기존 본태디자인 양식 그대로)
-function downloadExcel(){
-  if(!items.length){alert('항목을 먼저 추가해주세요.');return;}
+// ══════════════════════════════════════════════════════════
+// 견적 저장 / 불러오기
+// ══════════════════════════════════════════════════════════
+async function saveEstimate() {
+  if(!items.length){showToast('항목을 추가해주세요');return;}
+  const proj=document.getElementById('proj-name').value||'제목없음';
+  const tQuote=items.reduce((s,i)=>s+i.quote,0);
+  const data={
+    project_name: proj,
+    customer: document.getElementById('cust-name').value||'',
+    estimate_date: document.getElementById('est-date').value||ds(TODAY),
+    total_amount: tQuote,
+    margin_rate: marginRate,
+    vat_type: document.getElementById('vat-opt').value,
+    items_json: JSON.stringify(items),
+    created_at: new Date().toISOString()
+  };
+  try {
+    await sbPost('estimates', data);
+    showToast(`"${proj}" 견적이 저장됐어요! ✅`);
+  } catch(e) {
+    showToast('저장 실패 (DB 연결 확인)');
+  }
+}
 
+function renderEstimateList() {
+  const grid=document.getElementById('estimates-grid');
+  if(!estimates.length){grid.innerHTML='<div class="loading-card">저장된 견적이 없습니다</div>';return;}
+  grid.innerHTML=estimates.map(e=>`
+    <div class="est-card" onclick="loadEstimate(${e.id})">
+      <button class="ec-del" onclick="event.stopPropagation();deleteEstimate(${e.id})">×</button>
+      <div class="ec-title">${e.project_name||'제목없음'}</div>
+      <div class="ec-date">${e.estimate_date||''} · ${e.customer||''}</div>
+      <div class="ec-amount">${(e.total_amount||0).toLocaleString()}원</div>
+      <div class="ec-tags">
+        <span class="ec-tag">마진 ${e.margin_rate||0}%</span>
+        <span class="ec-tag">VAT ${e.vat_type==='include'?'포함':'별도'}</span>
+      </div>
+    </div>`).join('');
+}
+
+async function loadEstimate(id) {
+  const est=estimates.find(e=>e.id===id); if(!est) return;
+  try {
+    items=JSON.parse(est.items_json||'[]');
+    idSeq=Math.max(0,...items.map(i=>i.id));
+    marginRate=est.margin_rate||25;
+    document.getElementById('margin-sl').value=marginRate;
+    document.getElementById('margin-disp').textContent=marginRate+'%';
+    document.getElementById('proj-name').value=est.project_name||'';
+    document.getElementById('cust-name').value=est.customer||'';
+    document.getElementById('est-date').value=est.estimate_date||ds(TODAY);
+    document.getElementById('vat-opt').value=est.vat_type||'exclude';
+    switchTab('estimate');
+    render();
+    showToast(`"${est.project_name}" 불러왔어요!`);
+  } catch(e) {
+    showToast('불러오기 실패');
+  }
+}
+
+async function deleteEstimate(id) {
+  if(!confirm('이 견적을 삭제할까요?')) return;
+  try {
+    await sbDelete('estimates', id);
+    estimates=estimates.filter(e=>e.id!==id);
+    renderEstimateList();
+    showToast('삭제됐어요');
+  } catch(e) { showToast('삭제 실패'); }
+}
+
+function newEstimate() {
+  if(items.length && !confirm('현재 작업을 초기화할까요?')) return;
+  items=[]; idSeq=0;
+  document.getElementById('proj-name').value='';
+  document.getElementById('cust-name').value='';
+  document.getElementById('est-date').value=ds(TODAY);
+  render();
+  showToast('새 견적을 시작합니다');
+}
+
+// ══════════════════════════════════════════════════════════
+// 단가표
+// ══════════════════════════════════════════════════════════
+function buildCatFilter() {
+  const cats=[...new Set(priceDB.map(d=>d.cat))].filter(Boolean);
+  const sel=document.getElementById('price-cat-filter');
+  sel.innerHTML='<option value="">전체 공종</option>'+cats.map(c=>`<option>${c}</option>`).join('');
+}
+
+function renderPriceTable() {
+  const cat=document.getElementById('price-cat-filter').value;
+  const q=(document.getElementById('price-search').value||'').toLowerCase();
+  let filtered=priceDB.filter(d=>
+    (!cat||(d.cat||'')==cat) &&
+    (!q||(d.name||'').toLowerCase().includes(q)||(d.spec||'').toLowerCase().includes(q))
+  );
+  document.getElementById('price-count').textContent=filtered.length+'개';
+  document.getElementById('price-tbody').innerHTML=filtered.map(d=>`
+    <tr>
+      <td><span class="td-cat">${d.cat||''}</span></td>
+      <td style="font-weight:500">${d.name||''}</td>
+      <td style="color:var(--text3);font-size:11px">${d.spec||''}</td>
+      <td style="color:var(--text3)">${d.unit||''}</td>
+      <td class="ptbl-num">${d.price?(d.price).toLocaleString():'-'}</td>
+      <td style="font-size:11px;color:var(--text3)">${d.vendor||''}</td>
+      <td><button class="ptbl-edit" onclick="editPriceItem(${priceDB.indexOf(d)})">수정</button></td>
+    </tr>`).join('');
+}
+
+function openPriceAddModal() {
+  editPriceId=null;
+  document.getElementById('price-modal-title').textContent='단가 추가';
+  ['pm-cat','pm-name','pm-spec','pm-unit','pm-vendor'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pm-price').value='0';
+  document.getElementById('price-modal').classList.add('show');
+}
+
+function editPriceItem(idx) {
+  const d=priceDB[idx]; editPriceId=d.id;
+  document.getElementById('price-modal-title').textContent='단가 수정';
+  document.getElementById('pm-cat').value=d.cat||'';
+  document.getElementById('pm-name').value=d.name||'';
+  document.getElementById('pm-spec').value=d.spec||'';
+  document.getElementById('pm-unit').value=d.unit||'';
+  document.getElementById('pm-price').value=d.price||0;
+  document.getElementById('pm-vendor').value=d.vendor||'';
+  document.getElementById('price-modal').classList.add('show');
+}
+
+async function savePriceItem() {
+  const data={
+    cat:document.getElementById('pm-cat').value,
+    name:document.getElementById('pm-name').value,
+    spec:document.getElementById('pm-spec').value,
+    unit:document.getElementById('pm-unit').value,
+    price:parseInt(document.getElementById('pm-price').value)||0,
+    vendor:document.getElementById('pm-vendor').value,
+  };
+  if(!data.name){alert('품명을 입력해주세요');return;}
+  try {
+    if(editPriceId) { await sbPatch('price_items',editPriceId,data); }
+    else { await sbPost('price_items',data); }
+    await loadPriceDB();
+    buildCatTags(); buildCatFilter();
+    closeModal('price-modal');
+    showToast(editPriceId?'수정됐어요!':'추가됐어요!');
+  } catch(e) { showToast('저장 실패'); }
+}
+
+// ══════════════════════════════════════════════════════════
+// 업체
+// ══════════════════════════════════════════════════════════
+function renderVendors() {
+  const grid=document.getElementById('vendor-grid');
+  if(!vendors.length){grid.innerHTML='<div class="loading-card">업체 데이터가 없습니다</div>';return;}
+  grid.innerHTML=vendors.map(v=>`
+    <div class="vendor-card">
+      <div class="vc-cat">${v.cat||''}</div>
+      <div class="vc-name">${v.company||''}</div>
+      <div class="vc-person">${v.person||''}</div>
+      <div class="vc-phone">${v.phone||''}</div>
+    </div>`).join('');
+}
+
+function openVendorAddModal() {
+  ['vm-cat','vm-company','vm-name','vm-phone'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('vendor-modal').classList.add('show');
+}
+
+async function saveVendor() {
+  const data={
+    cat:document.getElementById('vm-cat').value,
+    company:document.getElementById('vm-company').value,
+    person:document.getElementById('vm-name').value,
+    phone:document.getElementById('vm-phone').value,
+  };
+  if(!data.company){alert('상호를 입력해주세요');return;}
+  try {
+    await sbPost('vendors',data);
+    await loadVendors();
+    closeModal('vendor-modal');
+    showToast('업체가 추가됐어요!');
+  } catch(e) { showToast('저장 실패'); }
+}
+
+// ══════════════════════════════════════════════════════════
+// 공정 추가 모달
+// ══════════════════════════════════════════════════════════
+function openAddModal() {
+  const cats=[...new Set(priceDB.map(d=>d.cat))].filter(Boolean);
+  document.getElementById('m-cat').innerHTML=cats.map(c=>`<option>${c}</option>`).join('');
+  ['m-name','m-mat','m-lab','m-vendor','m-spec'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('m-unit').value='식';
+  document.getElementById('add-modal').classList.add('show');
+}
+
+function saveAdd() {
+  const name=document.getElementById('m-name').value.trim();
+  if(!name){alert('작업명을 입력해주세요');return;}
+  const mat=parseInt(document.getElementById('m-mat').value)||0;
+  const lab=parseInt(document.getElementById('m-lab').value)||0;
+  const cost=mat+lab;
+  items.push({
+    id:nextId(),
+    cat:document.getElementById('m-cat').value,
+    name,
+    spec:document.getElementById('m-spec').value,
+    unit:document.getElementById('m-unit').value,
+    mat, lab, qty:1, cost,
+    quote:calcQuote(cost),
+    vendor:document.getElementById('m-vendor').value,
+    manualQuote:false
+  });
+  closeModal('add-modal');
+  render();
+  showToast(`"${name}" 추가됐어요!`);
+}
+
+// ══════════════════════════════════════════════════════════
+// 엑셀 다운로드
+// ══════════════════════════════════════════════════════════
+function downloadExcel() {
+  if(!items.length){showToast('항목을 추가해주세요');return;}
   const proj=document.getElementById('proj-name').value||'공사명';
   const cust=document.getElementById('cust-name').value||'고객명';
-  const date=document.getElementById('est-date').value||new Date().toISOString().split('T')[0];
+  const date=document.getElementById('est-date').value||ds(TODAY);
   const vatInc=document.getElementById('vat-opt').value==='include';
-
-  // 공종 그룹핑
   const groups={};
   items.forEach(it=>{if(!groups[it.cat])groups[it.cat]=[];groups[it.cat].push(it);});
-  const cats=Object.keys(groups);
-
-  const totalMat=items.reduce((s,it)=>s+it.mat*it.qty,0);
-  const totalLab=items.reduce((s,it)=>s+it.lab*it.qty,0);
-  const totalCost=totalMat+totalLab;
-  const totalQuote=items.reduce((s,it)=>s+it.quote,0);
-  const indirect=Math.round(totalQuote*0.03/10000)*10000;
-  const mgmt=Math.round((totalQuote+indirect)*0.05/10000)*10000;
-  const subtotal=Math.round((totalQuote+indirect+mgmt)/100000)*100000;
+  const tMat=items.reduce((s,i)=>s+i.mat*i.qty,0);
+  const tLab=items.reduce((s,i)=>s+i.lab*i.qty,0);
+  const tQuote=items.reduce((s,i)=>s+i.quote,0);
+  const indirect=Math.round(tQuote*0.03/10000)*10000;
+  const mgmt=Math.round(tQuote*0.05/10000)*10000;
+  const subtotal=Math.round((tQuote+indirect+mgmt)/100000)*100000;
   const vat=vatInc?0:Math.round(subtotal*0.1/10000)*10000;
   const grand=subtotal+vat;
-
-  // ── 견적(갑) 시트 생성
-  const갑=[];
-  const addRow=(arr,row)=>arr.push(row);
-
-  // 헤더
-  addRow(갑,['견   적   서','','','','','','','','','','','','','','','']);
-  addRow(갑,['','','','','','','','','','','','','','','','']);
-  addRow(갑,[`${cust} 귀하`,'','','','','','','','','','','','','본태 디자인','','']);
-  addRow(갑,['공 사 명 : ','',`${proj}`,'','','','','','','','','','','','','주소: 충청남도 아산시 배방읍 장재리 1856 UN빌 1층']);
-  addRow(갑,['제 출 일 :','',date,'','','','','','','','','','','','','TEL : 041) 427-2303']);
-  addRow(갑,['금     액 :','',`일금 ${grand.toLocaleString()}원정 (\\ ${grand.toLocaleString()}-.)`,'','','','','','','','','','','','','FAX : 041) 427-2304']);
-  addRow(갑,['','','','','','','','(V, A, T '+(vatInc?'포함)':'별도)'),'','','','','','     대 표      김 태 웅','','(인)']);
-  addRow(갑,['','','','','','','','','','','','','','','','']);
-  addRow(갑,['아래와 같이 견적서를 제출합니다.','','','','','','','','','','','','','','','']);
-  addRow(갑,['NO','품 명','','규 격','단위','수량','재  료  비','금   액','노  무  비','금   액','경      비','금   액','합   계','금   액','비  고','']);
-  addRow(갑,['','','','','','','단   가','금   액','단   가','금   액','단   가','금   액','단   가','금   액','','']);
-  addRow(갑,[1,'[ 직접공사비 ]','','','','','','','','','','','','','','']);
-
-  // 공종별 행
-  cats.forEach((cat,idx)=>{
-    const gitems=groups[cat];
-    const catMat=gitems.reduce((s,it)=>s+it.mat*it.qty,0);
-    const catLab=gitems.reduce((s,it)=>s+it.lab*it.qty,0);
-    const catQuote=gitems.reduce((s,it)=>s+it.quote,0);
-    addRow(갑,['',`${idx+1}. ${cat} 공사`,'','','식',1,'',catMat,'',catLab,'',0,'',catQuote,'','']);
+  const rows=[
+    ['견   적   서','','','','','','','','','','','','','','',''],
+    ['','','','','','','','','','','','','','','',''],
+    [`${cust} 귀하`,'','','','','','','','','','','','','본태 디자인','',''],
+    ['공 사 명 :','',proj,'','','','','','','','','','','','',''],
+    ['제 출 일 :','',date,'','','','','','','','','','','','',''],
+    ['금     액 :','',`일금 ${grand.toLocaleString()}원정`,'','','','',`(V.A.T ${vatInc?'포함':'별도'})`,'',...Array(8).fill('')],
+    Array(16).fill(''),
+    ['NO','품 명','','규 격','단위','수량','재료비','금액','노무비','금액','경비','금액','합계','금액','비고',''],
+    [1,'[ 직접공사비 ]',...Array(14).fill('')],
+  ];
+  Object.entries(groups).forEach(([cat,gi],idx)=>{
+    const cMat=gi.reduce((s,i)=>s+i.mat*i.qty,0);
+    const cLab=gi.reduce((s,i)=>s+i.lab*i.qty,0);
+    const cQ=gi.reduce((s,i)=>s+i.quote,0);
+    rows.push(['',`${idx+1}. ${cat} 공사`,'','','식',1,'',cMat,'',cLab,'',0,'',cQ,'','']);
   });
-
-  // 소계
-  addRow(갑,['','소   계','','','','','',totalMat,'',totalLab,'',0,'',totalQuote,'','']);
-  addRow(갑,[2,'[ 간접공사비 ]','','','','','','','','','','','','','','']);
-  addRow(갑,['','공과잡비 및 현장관리비','직접비의','%',3,'','','','','','','','',indirect,'','']);
-  addRow(갑,['','안전관리비','직접비의 0.5%','%',0.5,'','','','','','','','','견적제외','','']);
-  addRow(갑,['','일반관리비','','식',1,'','','','','','','','',mgmt,'','']);
-  addRow(갑,['','소   계','','','','','','','','','','','',indirect+mgmt,'','']);
-  addRow(갑,['','단수정리','','','','','','','','','','','','','','']);
-  addRow(갑,['','합   계','','','','','','','','','','','',subtotal,'만단위절사','']);
-  addRow(갑,['','부가가치세','','%',10,'','','','','','','','',vatInc?0:vat,'','']);
-  addRow(갑,['','총   계','','','','','','','','','','','',grand,'','']);
-  addRow(갑,['','** 특기사항 **','* VAT '+(vatInc?'포함.':'별도.'),'','','','','','','','','','','','','']);
-  addRow(갑,['','','* 견적 외 항목의 공사 별도.','','','','','','','','','','','','','']);
-
-  // ── 계약내역 시트
-  const내역=[];
-  addRow(내역,['','','','','','','인테리어공사 내역서','','','','','','','','','','','','']);
-  addRow(내역,['','','','','','',proj,'','','','','','','','','','','','']);
-  addRow(내역,['구분','실명','부위','공정','NO.','발주공종','품   명','규   격','단위','수 량','재료비','','노무비','','경   비','','합   계','','비 고']);
-  addRow(내역,['','','','','','','','','','','단   가','금   액','단   가','금   액','단   가','금   액','단   가','금   액','']);
-  addRow(내역,['','','','','','','[ 집계표 ]','','','','','','','','','','','','']);
-
-  cats.forEach((cat,idx)=>{
-    const gitems=groups[cat];
-    const catMat=gitems.reduce((s,it)=>s+it.mat*it.qty,0);
-    const catLab=gitems.reduce((s,it)=>s+it.lab*it.qty,0);
-    const catQuote=gitems.reduce((s,it)=>s+it.quote,0);
-    addRow(내역,['','','','','','',`${idx+1}. ${cat} 공사`,'','식',1,'',catMat,'',catLab,'',0,'',catQuote,'']);
-  });
-
-  // 빈 행으로 집계표 영역 마무리
-  for(let i=cats.length;i<6;i++) addRow(내역,Array(19).fill(''));
-
-  addRow(내역,['','','','','','','합   계','','','','',totalMat,'',totalLab,'',0,'',totalQuote,'']);
-  addRow(내역,Array(19).fill(''));
-
-  // 상세 내역
-  cats.forEach((cat,cIdx)=>{
-    addRow(내역,['','','','','','',`${cIdx+1}. ${cat} 공사`,'','','','','','','','','','','','']);
-    const gitems=groups[cat];
-    gitems.forEach((it,iIdx)=>{
-      addRow(내역,['','','','','',cat,it.name,it.spec||'',it.unit,it.qty,it.mat,it.mat*it.qty,it.lab,it.lab*it.qty,0,0,it.mat+it.lab,it.quote,it.vendor||'']);
-    });
-    const catMat=gitems.reduce((s,it)=>s+it.mat*it.qty,0);
-    const catLab=gitems.reduce((s,it)=>s+it.lab*it.qty,0);
-    const catQ=gitems.reduce((s,it)=>s+it.quote,0);
-    addRow(내역,['','','','','','','소  계','','','','',catMat,'',catLab,'',0,'',catQ,'']);
-    addRow(내역,Array(19).fill(''));
-  });
-
-  addRow(내역,['','','','','','','총   계','','','','',totalMat,'',totalLab,'',0,'',totalQuote,'']);
-
-  // xlsx 생성
+  rows.push(['','소   계','','','','','',tMat,'',tLab,'',0,'',tQuote,'','']);
+  rows.push([2,'[ 간접공사비 ]',...Array(14).fill('')]);
+  rows.push(['','공과잡비 및 현장관리비','직접비의 3%','','','','','','','','','','',indirect,'','']);
+  rows.push(['','일반관리비','','','','','','','','','','','',mgmt,'','']);
+  rows.push(['','합   계','','','','','','','','','','','',indirect+mgmt,'','']);
+  rows.push(['','합   계','','','','','','','','','','','',subtotal,'만단위절사','']);
+  rows.push(['','부가가치세','','%',10,'','','','','','','','',vat,'','']);
+  rows.push(['','총   계','','','','','','','','','','','',grand,'','']);
   const wb=XLSX.utils.book_new();
-  const ws갑=XLSX.utils.aoa_to_sheet(갑);
-  const ws내역=XLSX.utils.aoa_to_sheet(내역);
-
-  // 열 너비 설정 (견적(갑) 원본 기준)
-  ws갑['!cols']=[
-    {wch:3},{wch:6},{wch:16},{wch:9},{wch:4},{wch:6},
-    {wch:7},{wch:11},{wch:7},{wch:11},{wch:7},{wch:11},
-    {wch:11},{wch:16},{wch:4},{wch:9}
-  ];
-  ws내역['!cols']=[
-    {wch:4},{wch:8},{wch:8},{wch:8},{wch:5},{wch:10},
-    {wch:20},{wch:14},{wch:5},{wch:7},
-    {wch:8},{wch:11},{wch:8},{wch:11},{wch:8},{wch:11},{wch:8},{wch:11},{wch:12}
-  ];
-
-  XLSX.utils.book_append_sheet(wb,ws갑,'견적(갑)');
-  XLSX.utils.book_append_sheet(wb,ws내역,'계약내역');
-
-  const fname=`본태디자인_견적서_${proj.replace(/\s/g,'_')}_${date}.xlsx`;
-  XLSX.writeFile(wb,fname);
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols']=[{wch:3},{wch:6},{wch:16},{wch:9},{wch:4},{wch:6},{wch:7},{wch:11},{wch:7},{wch:11},{wch:7},{wch:11},{wch:11},{wch:16},{wch:4},{wch:9}];
+  XLSX.utils.book_append_sheet(wb,ws,'견적(갑)');
+  XLSX.writeFile(wb,`본태디자인_견적서_${proj.replace(/\s/g,'_')}_${date}.xlsx`);
 }
 
-// 외부 클릭 시 드롭다운 닫기
-document.addEventListener('click',e=>{
-  if(!document.getElementById('search-wrap').contains(e.target))
-    document.getElementById('dropdown').classList.remove('show');
-});
+// ══════════════════════════════════════════════════════════
+// 유틸
+// ══════════════════════════════════════════════════════════
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.overlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===e.currentTarget)e.target.classList.remove('show');}));
+document.addEventListener('click',e=>{if(!document.getElementById('sw').contains(e.target))document.getElementById('dropdown').classList.remove('show');});
 
-// ── 탭 전환
-function switchTab(tab){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById('page-'+tab).classList.add('active');
-  document.getElementById('tab-'+tab).classList.add('active');
-  if(tab==='compare') renderCompare();
+let toastTimer;
+function showToast(msg) {
+  const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2400);
 }
 
-// ── 단가 비교 데이터 ─────────────────────────────────────────────────────
-
-// 본태디자인 과거 현장 실적 (20개 파일에서 추출)
-const HISTORY = [
-  {site:'평택 비전동 사진관', py:27.9, cat:'철거/가설', mat:1712650, lab:2176650, total:3889300},
-  {site:'평택 비전동 사진관', py:27.9, cat:'전기',       mat:2437600, lab:1237600, total:3675200},
-  {site:'평택 비전동 사진관', py:27.9, cat:'경량/목공',  mat:3150000, lab:4000000, total:7150000},
-  {site:'평택 비전동 사진관', py:27.9, cat:'바닥/수장',  mat:3167200, lab:4685200, total:7852400},
-  {site:'풍세 애견간식점',    py:22.0, cat:'철거/가설',  mat:1790400, lab:1348400, total:3138800},
-  {site:'풍세 애견간식점',    py:22.0, cat:'전기',       mat:1559200, lab:959200,  total:2518400},
-  {site:'풍세 애견간식점',    py:22.0, cat:'경량/목공',  mat:1640800, lab:1640800, total:3281600},
-  {site:'풍세 애견간식점',    py:22.0, cat:'바닥/수장',  mat:2365000, lab:2181600, total:4546600},
-  {site:'혜강병원 개선공사',  py:50.0, cat:'철거/가설',  mat:1332500, lab:2540500, total:3873000},
-  {site:'혜강병원 개선공사',  py:50.0, cat:'경량/목공',  mat:3960000, lab:3530000, total:7490000},
-  {site:'혜강병원 개선공사',  py:50.0, cat:'바닥/수장',  mat:2542000, lab:2290000, total:4832000},
-  {site:'통정 양고기음식점',  py:80.0, cat:'철거/가설',  mat:3113250, lab:3826500, total:6939750},
-  {site:'통정 양고기음식점',  py:80.0, cat:'전기',       mat:5514250, lab:2714250, total:8228500},
-  {site:'통정 양고기음식점',  py:80.0, cat:'경량/목공',  mat:11315000,lab:13214000,total:24529000},
-  {site:'통정 양고기음식점',  py:80.0, cat:'바닥/수장',  mat:9312500, lab:10401500,total:19714000},
-  {site:'스푸너 어학원',      py:68.0, cat:'철거/가설',  mat:2760000, lab:2242000, total:5002000},
-  {site:'스푸너 어학원',      py:68.0, cat:'전기',       mat:5740000, lab:3640000, total:9380000},
-  {site:'스푸너 어학원',      py:68.0, cat:'경량/목공',  mat:10271000,lab:8451000, total:18722000},
-  {site:'스푸너 어학원',      py:68.0, cat:'바닥/수장',  mat:5519470, lab:5434130, total:10953600},
-  {site:'두정동 사무실(100평)',py:100.0,cat:'철거/가설',  mat:3164000, lab:3949800, total:7113800},
-  {site:'두정동 사무실(100평)',py:100.0,cat:'전기',       mat:6664000, lab:4858000, total:11522000},
-  {site:'두정동 사무실(100평)',py:100.0,cat:'경량/목공',  mat:7658500, lab:5747500, total:13406000},
-  {site:'두정동 사무실(100평)',py:100.0,cat:'바닥/수장',  mat:4853500, lab:3124500, total:7978000},
-  {site:'당진 꽈배기',        py:21.5, cat:'철거/가설',  mat:1123500, lab:1068500, total:2192000},
-  {site:'당진 꽈배기',        py:21.5, cat:'전기',       mat:1602000, lab:852000,  total:2454000},
-  {site:'당진 꽈배기',        py:21.5, cat:'경량/목공',  mat:4002100, lab:4740100, total:8742200},
-  {site:'당진 꽈배기',        py:21.5, cat:'바닥/수장',  mat:1936000, lab:2261000, total:4197000},
-  {site:'다나 에스테틱',      py:25.0, cat:'철거/가설',  mat:770000,  lab:970000,  total:1740000},
-  {site:'다나 에스테틱',      py:25.0, cat:'전기',       mat:1300000, lab:900000,  total:2200000},
-  {site:'다나 에스테틱',      py:25.0, cat:'경량/목공',  mat:2270000, lab:2290000, total:4560000},
-  {site:'다나 에스테틱',      py:25.0, cat:'바닥/수장',  mat:2230000, lab:2030000, total:4260000},
-  {site:'신부동 칸나빈 카페', py:30.0, cat:'철거/가설',  mat:1437750, lab:1784750, total:3222500},
-  {site:'신부동 칸나빈 카페', py:30.0, cat:'전기',       mat:2901250, lab:981250,  total:3882500},
-  {site:'신부동 칸나빈 카페', py:30.0, cat:'경량/목공',  mat:3480000, lab:3740000, total:7220000},
-  {site:'신부동 칸나빈 카페', py:30.0, cat:'바닥/수장',  mat:3050000, lab:4177500, total:7227500},
-  {site:'다나힐 강연장',      py:55.0, cat:'철거/가설',  mat:2070000, lab:2280000, total:4350000},
-  {site:'다나힐 강연장',      py:55.0, cat:'전기',       mat:4640000, lab:3600000, total:8240000},
-  {site:'다나힐 강연장',      py:55.0, cat:'경량/목공',  mat:8090000, lab:8170000, total:16260000},
-  {site:'다나힐 강연장',      py:55.0, cat:'바닥/수장',  mat:4852000, lab:5586000, total:10438000},
-  {site:'백석동 사무실',      py:33.0, cat:'철거/가설',  mat:1150000, lab:2415000, total:3565000},
-  {site:'백석동 사무실',      py:33.0, cat:'도장',       mat:1450000, lab:2600000, total:4050000},
-  {site:'백석동 사무실',      py:33.0, cat:'경량/목공',  mat:3670000, lab:2790000, total:6460000},
-  {site:'매곡리 사무실',      py:18.0, cat:'철거/가설',  mat:560000,  lab:830000,  total:1390000},
-  {site:'매곡리 사무실',      py:18.0, cat:'도배/필름',  mat:1126000, lab:1069000, total:2195000},
+// ══════════════════════════════════════════════════════════
+// 폴백 데이터 (Supabase 없을 때 사용)
+// ══════════════════════════════════════════════════════════
+const FALLBACK_PRICES = [
+  {id:1,cat:'전기판넬',name:'전기판넬',spec:'',unit:'PY',price:75000,vendor:'대호전기판넬'},
+  {id:2,cat:'전기판넬',name:'보호판',spec:'',unit:'PY',price:30000,vendor:'대호전기판넬'},
+  {id:3,cat:'도배',name:'합지',spec:'1롤 5평',unit:'롤',price:18000,vendor:'큐인테리어'},
+  {id:4,cat:'도배',name:'실크',spec:'1롤 5평',unit:'롤',price:38000,vendor:'큐인테리어'},
+  {id:5,cat:'도배',name:'인건비',spec:'',unit:'인',price:300000,vendor:'큐인테리어'},
+  {id:6,cat:'도배',name:'부자재',spec:'',unit:'품',price:40000,vendor:''},
+  {id:7,cat:'필름',name:'비방염필름',spec:'',unit:'M2',price:25000,vendor:'화이트필름'},
+  {id:8,cat:'필름',name:'방염필름',spec:'',unit:'M2',price:29000,vendor:'화이트필름'},
+  {id:9,cat:'필름',name:'문+틀',spec:'',unit:'짝',price:180000,vendor:'화이트필름'},
+  {id:10,cat:'필름',name:'문+틀(골짜기)',spec:'',unit:'짝',price:200000,vendor:'화이트필름'},
+  {id:11,cat:'도장',name:'수성페인트',spec:'',unit:'M2',price:14000,vendor:'그린페인트'},
+  {id:12,cat:'도장',name:'스페셜페인트',spec:'',unit:'M2',price:18000,vendor:'그린페인트'},
+  {id:13,cat:'준공청소',name:'준공청소',spec:'',unit:'PY',price:13000,vendor:'현대청소/박태자'},
+  {id:14,cat:'전기',name:'CD관',spec:'가온 사장님',unit:'PY',price:140000,vendor:'가온E&C'},
+  {id:15,cat:'전기',name:'SF관',spec:'가온 사장님',unit:'PY',price:180000,vendor:'가온E&C'},
+  {id:16,cat:'전기',name:'CD관',spec:'현태반장',unit:'PY',price:120000,vendor:'김현태'},
+  {id:17,cat:'전기',name:'SF관',spec:'현태반장',unit:'PY',price:150000,vendor:'김현태'},
+  {id:18,cat:'데코타일',name:'600×600 (비메이커)',spec:'유니,대진 등',unit:'PY',price:25000,vendor:''},
+  {id:19,cat:'데코타일',name:'450×450 (비메이커)',spec:'',unit:'PY',price:25000,vendor:''},
+  {id:20,cat:'데코타일',name:'600×600 (KCC)',spec:'',unit:'PY',price:26000,vendor:''},
+  {id:21,cat:'데코타일',name:'600×600 (LG)',spec:'',unit:'PY',price:28000,vendor:''},
+  {id:22,cat:'데코타일',name:'인건비',spec:'부자재포함',unit:'PY',price:15000,vendor:'김병원'},
+  {id:23,cat:'장판',name:'1.8T (인건비포함)',spec:'',unit:'PY',price:25000,vendor:'김병원'},
+  {id:24,cat:'장판',name:'2.2T',spec:'',unit:'PY',price:41000,vendor:''},
+  {id:25,cat:'장판',name:'2.7T',spec:'',unit:'PY',price:54000,vendor:''},
+  {id:26,cat:'장판',name:'3.2T',spec:'',unit:'PY',price:65000,vendor:''},
+  {id:27,cat:'장판',name:'4.5T',spec:'',unit:'PY',price:85000,vendor:''},
+  {id:28,cat:'마루',name:'강화마루',spec:'',unit:'PY',price:75000,vendor:'동화마루'},
+  {id:29,cat:'마루',name:'강마루',spec:'',unit:'PY',price:95000,vendor:'동화마루'},
+  {id:30,cat:'타일',name:'600×600',spec:'',unit:'박스',price:23000,vendor:'까사타일'},
+  {id:31,cat:'타일',name:'300×300',spec:'',unit:'박스',price:18000,vendor:'까사타일'},
+  {id:32,cat:'타일',name:'인건비',spec:'',unit:'PY',price:80000,vendor:'제이타일/최종영'},
+  {id:33,cat:'가구',name:'상부장',spec:'',unit:'M',price:220000,vendor:'윤퍼니'},
+  {id:34,cat:'가구',name:'하부장',spec:'',unit:'M',price:280000,vendor:'윤퍼니'},
+  {id:35,cat:'가구',name:'붙박이',spec:'',unit:'자(30cm)',price:140000,vendor:'윤퍼니'},
+  {id:36,cat:'가구',name:'오픈장MDF',spec:'전체+10만',unit:'자(30cm)',price:140000,vendor:'윤퍼니'},
+  {id:37,cat:'경량',name:'천정 LGS+단면 G/B 2PLY',spec:'',unit:'M2',price:24000,vendor:'bd디자인'},
+  {id:38,cat:'경량',name:'천정 텍스위 G/B 1PLY',spec:'',unit:'M2',price:9000,vendor:'bd디자인'},
+  {id:39,cat:'경량',name:'천정 LGS+텍스 1PLY',spec:'',unit:'M2',price:25000,vendor:'bd디자인'},
+  {id:40,cat:'경량',name:'천정 LGS+SMC 300×600',spec:'',unit:'M2',price:45000,vendor:'bd디자인'},
+  {id:41,cat:'경량',name:'천정 LGS+SMC 600×600',spec:'',unit:'M2',price:40000,vendor:'bd디자인'},
+  {id:42,cat:'경량',name:'30형 STUD+G/B 단면 2PLY',spec:'',unit:'M2',price:34000,vendor:'bd디자인'},
+  {id:43,cat:'경량',name:'65형 STUD+G/B 양면 2PLY',spec:'',unit:'M2',price:36000,vendor:'bd디자인'},
+  {id:44,cat:'경량',name:'100형 STUD+G/B 양면 2PLY',spec:'',unit:'M2',price:42000,vendor:'bd디자인'},
+  {id:45,cat:'경량',name:'커튼박스(갈바)',spec:'',unit:'M',price:40000,vendor:'bd디자인'},
+  {id:46,cat:'목공',name:'기공(반장)',spec:'',unit:'일',price:300000,vendor:'김학영/조현국'},
+  {id:47,cat:'목공',name:'장비대(반장수당)',spec:'',unit:'일',price:130000,vendor:''},
+  {id:48,cat:'목공',name:'ABS도어 설치(문+틀)',spec:'도어만 설치',unit:'SET',price:40000,vendor:'문목수'},
+  {id:49,cat:'목공',name:'ABS도어+틀',spec:'110문틀/하드웨어포함',unit:'SET',price:200000,vendor:'인준'},
+  {id:50,cat:'철거',name:'천정 일반텍스',spec:'',unit:'PY',price:55000,vendor:'세영철거'},
+  {id:51,cat:'철거',name:'천정 텍스+G/B 1PLY',spec:'',unit:'PY',price:65000,vendor:'세영철거'},
+  {id:52,cat:'철거',name:'벽체 H2400',spec:'',unit:'M',price:100000,vendor:'세영철거'},
+  {id:53,cat:'철거',name:'바닥 데코타일',spec:'',unit:'PY',price:28000,vendor:'세영철거'},
+  {id:54,cat:'철거',name:'바닥 타일',spec:'',unit:'PY',price:55000,vendor:'세영철거'},
+  {id:55,cat:'철거',name:'면갈이',spec:'',unit:'PY',price:15000,vendor:'세영철거'},
+  {id:56,cat:'방화문',name:'갑종 방화문',spec:'900×2100 회색도장/틀포함',unit:'SET',price:250000,vendor:''},
+  {id:57,cat:'방화문',name:'을종 방화문',spec:'도어스토퍼 별도',unit:'SET',price:220000,vendor:''},
+  {id:58,cat:'유리',name:'8T 강화유리',spec:'',unit:'JP',price:5500,vendor:'서원디자인'},
+  {id:59,cat:'유리',name:'12T 강화유리',spec:'',unit:'JP',price:6000,vendor:'서원디자인'},
+  {id:60,cat:'자동문',name:'비단열 AL 자동문',spec:'단열 25%추가',unit:'SET',price:1500000,vendor:'서원디자인'},
+  {id:61,cat:'자동문',name:'SUS 일반 자동문',spec:'1800×2300 외도어기준',unit:'SET',price:1400000,vendor:'서원디자인'},
+  {id:62,cat:'방수',name:'우레탄 방수',spec:'12~15만 현장따라 상이',unit:'PY',price:120000,vendor:'이중환'},
+  {id:63,cat:'방수',name:'액체 방수',spec:'',unit:'PY',price:50000,vendor:'이중환'},
+  {id:64,cat:'바닥',name:'에폭시코팅',spec:'',unit:'PY',price:30000,vendor:'노블콘'},
+  {id:65,cat:'바닥',name:'에폭시라이닝',spec:'2~10mm',unit:'PY',price:100000,vendor:'노블콘'},
+  {id:66,cat:'바닥',name:'마블에폭시',spec:'',unit:'PY',price:130000,vendor:'노블콘'},
+  {id:67,cat:'후드',name:'시로코팬 1마력',spec:'',unit:'SET',price:250000,vendor:'아산덕트'},
+  {id:68,cat:'후드',name:'서스 W1200',spec:'',unit:'SET',price:350000,vendor:'아산덕트'},
+  {id:69,cat:'후드',name:'서스 W1500',spec:'',unit:'SET',price:450000,vendor:'아산덕트'},
+  {id:70,cat:'후드',name:'서스 W1800',spec:'',unit:'SET',price:550000,vendor:'아산덕트'},
+  {id:71,cat:'후드',name:'서스 W2100',spec:'',unit:'SET',price:750000,vendor:'아산덕트'},
+  {id:72,cat:'샷시(일반바)',name:'1000×1000 단창',spec:'24T 투명+로이 LX',unit:'SET',price:148000,vendor:'LX하우시스'},
+  {id:73,cat:'샷시(일반바)',name:'1500×1200 단창',spec:'24T LX',unit:'SET',price:221000,vendor:'LX하우시스'},
+  {id:74,cat:'샷시(일반바)',name:'1800×2100 단창',spec:'24T LX',unit:'SET',price:391000,vendor:'LX하우시스'},
+  {id:75,cat:'샷시(일반바)',name:'1800×2100 이중창',spec:'LX',unit:'SET',price:710000,vendor:'LX하우시스'},
+  {id:76,cat:'샷시(일반바)',name:'1000×1000 단창',spec:'청암',unit:'SET',price:100000,vendor:'청암홈윈도우'},
+  {id:77,cat:'샷시(일반바)',name:'1800×2100 단창',spec:'청암',unit:'SET',price:339000,vendor:'청암홈윈도우'},
 ];
 
-// 조달청 표준 단가 (2024년 기준, 공종별 PY당)
-const GOV_RATES = [
-  {cat:'철거/가설', item:'경량천정 철거',      unit:'PY', gov:58000,  desc:'조달청 2024'},
-  {cat:'철거/가설', item:'바닥재 철거(데코타일)',unit:'PY', gov:32000,  desc:'조달청 2024'},
-  {cat:'철거/가설', item:'준공청소',           unit:'PY', gov:15000,  desc:'표준품셈'},
-  {cat:'경량/목공', item:'경량천정 LGS+G/B',  unit:'M2', gov:28000,  desc:'조달청 2024'},
-  {cat:'경량/목공', item:'경량벽체 50형 단면', unit:'M2', gov:36000,  desc:'조달청 2024'},
-  {cat:'경량/목공', item:'목공 기공 인건비',   unit:'일',  gov:320000, desc:'노임단가 2024'},
-  {cat:'전기',      item:'CD관 배선',          unit:'M2', gov:26000,  desc:'조달청 2024'},
-  {cat:'전기',      item:'LED 조명기구',        unit:'개', gov:35000,  desc:'조달청 2024'},
-  {cat:'바닥/수장', item:'데코타일 시공',       unit:'M2', gov:22000,  desc:'조달청 2024'},
-  {cat:'바닥/수장', item:'강화마루 시공',       unit:'M2', gov:45000,  desc:'조달청 2024'},
-  {cat:'도장',      item:'수성페인트 (벽)',     unit:'M2', gov:14500,  desc:'표준품셈 2024'},
-  {cat:'도장',      item:'수성페인트 (천장)',   unit:'M2', gov:16000,  desc:'표준품셈 2024'},
-  {cat:'도배/필름', item:'실크도배',            unit:'M2', gov:12000,  desc:'조달청 2024'},
-  {cat:'도배/필름', item:'합지도배',            unit:'M2', gov:8500,   desc:'조달청 2024'},
-  {cat:'타일',      item:'타일 시공 (바닥)',    unit:'M2', gov:55000,  desc:'조달청 2024'},
-  {cat:'타일',      item:'타일 시공 (벽)',      unit:'M2', gov:62000,  desc:'조달청 2024'},
-  {cat:'가구',      item:'붙박이장 제작',       unit:'M',  gov:380000, desc:'조달청 2024'},
-  {cat:'설비',      item:'급배수 공사',         unit:'SET',gov:150000, desc:'표준품셈 2024'},
+const FALLBACK_VENDORS = [
+  {id:1,cat:'설비',company:'가야설비',person:'',phone:'010-5250-6140'},
+  {id:2,cat:'전기',company:'가온E&C',person:'서동민',phone:'010-4817-1311'},
+  {id:3,cat:'경량',company:'bd디자인',person:'홍대의',phone:'010-9216-4114'},
+  {id:4,cat:'간판,사인물',company:'골드간판',person:'박금재',phone:'010-4420-3412'},
+  {id:5,cat:'도장',company:'그린페인트',person:'',phone:'010-9922-5105'},
+  {id:6,cat:'목공',company:'김학영',person:'',phone:'010-2317-6571'},
+  {id:7,cat:'전기',company:'김현태',person:'',phone:'010-9134-9034'},
+  {id:8,cat:'타일',company:'까사타일',person:'박민재',phone:'010-2050-2884'},
+  {id:9,cat:'바닥',company:'노블콘',person:'유광진',phone:'010-9409-5772'},
+  {id:10,cat:'데코타일',company:'김병원',person:'',phone:'010-4617-8776'},
+  {id:11,cat:'마루',company:'동화마루',person:'변경수',phone:'010-9403-0874'},
+  {id:12,cat:'목공',company:'조현국',person:'',phone:'010-3521-2024'},
+  {id:13,cat:'목공',company:'허경원',person:'',phone:'010-9161-1886'},
+  {id:14,cat:'준공청소',company:'현대청소',person:'문춘주',phone:'010-5454-7186'},
+  {id:15,cat:'설비',company:'뉴진국설비',person:'김진태',phone:'010-9990-8640'},
+  {id:16,cat:'도장',company:'부자페인트',person:'',phone:'010-4540-2411'},
+  {id:17,cat:'덕트',company:'아산덕트',person:'',phone:'010-8786-7439'},
+  {id:18,cat:'에어컨',company:'서부냉방',person:'임상빈',phone:'010-3661-7890'},
+  {id:19,cat:'가구',company:'윤퍼니',person:'윤창희',phone:'010-4154-4404'},
+  {id:20,cat:'준공청소',company:'클린어스',person:'',phone:'010-8177-2479'},
+  {id:21,cat:'타일',company:'제이타일',person:'문경훈',phone:'010-5595-8235'},
+  {id:22,cat:'방수',company:'이중환',person:'',phone:'010-4433-0898'},
+  {id:23,cat:'도배',company:'큐인테리어',person:'최성규',phone:'010-3442-3035'},
+  {id:24,cat:'타일',company:'최종영',person:'',phone:'010-5464-0741'},
+  {id:25,cat:'폐기물',company:'세영철거',person:'윤영환',phone:'010-3427-4566'},
+  {id:26,cat:'소방',company:'하나소방',person:'',phone:'010-5577-0287'},
+  {id:27,cat:'필름',company:'화이트필름',person:'',phone:'010-2594-6785'},
+  {id:28,cat:'cctv,음향',company:'퍼니판',person:'김민우',phone:'010-9011-8945'},
+  {id:29,cat:'유리',company:'서원디자인',person:'',phone:''},
+  {id:30,cat:'전기구',company:'라이팅플랜',person:'',phone:'010-2594-5640'},
 ];
-
-// 본태 실적에서 공종별 PY당 평균 계산
-function getMineAvg(cat){
-  const filtered=HISTORY.filter(h=>h.cat===cat && h.py>0);
-  if(!filtered.length) return null;
-  const pyRates=filtered.map(h=>h.total/h.py);
-  const avg=pyRates.reduce((s,v)=>s+v,0)/pyRates.length;
-  const min=Math.min(...pyRates);
-  const max=Math.max(...pyRates);
-  return {avg:Math.round(avg), min:Math.round(min), max:Math.round(max), cnt:filtered.length};
-}
-
-// 현재 견적에서 공종별 합계
-function getCurrentCatTotal(){
-  const g={};
-  items.forEach(it=>{
-    const c=mapCat(it.cat);
-    if(!g[c]) g[c]={quote:0,cost:0};
-    g[c].quote+=it.quote;
-    g[c].cost+=it.cost;
-  });
-  return g;
-}
-
-function mapCat(cat){
-  if(['철거','가설'].includes(cat)) return '철거/가설';
-  if(['경량','목공'].includes(cat)) return '경량/목공';
-  if(['전기'].includes(cat)) return '전기';
-  if(['데코타일','마루','장판','바닥'].includes(cat)) return '바닥/수장';
-  if(['도장'].includes(cat)) return '도장';
-  if(['도배','필름'].includes(cat)) return '도배/필름';
-  if(['타일'].includes(cat)) return '타일';
-  if(['가구'].includes(cat)) return '가구';
-  if(['설비','덕트'].includes(cat)) return '설비';
-  return cat;
-}
-
-function renderCompare(){
-  const filterCat=document.getElementById('cmp-cat-filter').value;
-  const currentTotals=getCurrentCatTotal();
-  const allCats=[...new Set([
-    ...HISTORY.map(h=>h.cat),
-    ...Object.keys(currentTotals)
-  ])];
-
-  // ── 인사이트 카드
-  const ig=document.getElementById('insight-grid');
-  const totalCurrent=items.reduce((s,it)=>s+it.quote,0);
-  const totalCost=items.reduce((s,it)=>s+it.cost,0);
-  const margin=totalCurrent>0?Math.round((totalCurrent-totalCost)/totalCurrent*100):0;
-
-  // 본태 실적 전체 평균 PY당 단가 (공사비 소계 기준)
-  const bySite={};
-  HISTORY.forEach(h=>{ if(!bySite[h.site]) bySite[h.site]={total:0,py:h.py}; bySite[h.site].total+=h.total; });
-  const siteRates=Object.values(bySite).map(s=>s.total/s.py);
-  const avgPY=Math.round(siteRates.reduce((a,b)=>a+b,0)/siteRates.length);
-
-  ig.innerHTML=`
-    <div class="insight-card">
-      <div class="ic-label">본태 실적 평균 (PY당)</div>
-      <div class="ic-val" style="color:var(--accent)">${avgPY.toLocaleString()}원</div>
-      <div class="ic-sub">20개 현장 ${Object.keys(bySite).length}곳 평균<br>범위: ${Math.round(Math.min(...siteRates)).toLocaleString()} ~ ${Math.round(Math.max(...siteRates)).toLocaleString()}원</div>
-    </div>
-    <div class="insight-card">
-      <div class="ic-label">현재 견적 합계</div>
-      <div class="ic-val" style="color:var(--yellow)">${totalCurrent?totalCurrent.toLocaleString()+'원':'-'}</div>
-      <div class="ic-sub">원가: ${totalCost.toLocaleString()}원<br>마진율: ${margin}%</div>
-    </div>
-    <div class="insight-card">
-      <div class="ic-label">조달청 표준단가 항목수</div>
-      <div class="ic-val" style="color:var(--green)">${GOV_RATES.length}개</div>
-      <div class="ic-sub">2024년 기준 표준품셈<br>공종별 M2/PY 단가</div>
-    </div>
-  `;
-
-  // ── 비교 테이블
-  const tbody=document.getElementById('cmp-table-body');
-  tbody.innerHTML='';
-
-  const cats=filterCat==='all'?[...new Set(GOV_RATES.map(g=>g.cat))]:
-    GOV_RATES.filter(g=>g.cat.includes(filterCat)||filterCat.includes(g.cat.split('/')[0])).map(g=>g.cat).filter((v,i,a)=>a.indexOf(v)===i);
-
-  [...new Set(GOV_RATES.map(g=>g.cat))].forEach(cat=>{
-    if(filterCat!=='all' && !cat.includes(filterCat) && !filterCat.includes(cat.split('/')[0])) return;
-
-    const mineAvg=getMineAvg(cat);
-    const govItems=GOV_RATES.filter(g=>g.cat===cat);
-    const curData=currentTotals[cat];
-
-    // 헤더 행
-    const hrow=document.createElement('tr');
-    hrow.style.background='rgba(79,142,247,.04)';
-    hrow.innerHTML=`<td colspan="7" style="font-size:11px;font-weight:700;color:var(--accent);padding:8px 14px">▸ ${cat}</td>`;
-    tbody.appendChild(hrow);
-
-    // 본태 실적 행
-    if(mineAvg){
-      const row=document.createElement('tr');
-      const curPY=curData&&mineAvg?Math.round(curData.quote/30):null; // 예시 면적 30평
-      const diffMine=curData?Math.round((curData.quote-mineAvg.avg*30)/mineAvg.avg/30*100):null;
-      const diffBadge=diffMine===null?'':(diffMine>15?`<span class="diff-badge diff-hi">+${diffMine}% 높음</span>`:diffMine<-10?`<span class="diff-badge diff-lo">${diffMine}% 낮음</span>`:`<span class="diff-badge diff-ok">±${diffMine}%</span>`);
-      row.innerHTML=`
-        <td><span class="src-mine">● 본태 실적</span></td>
-        <td style="font-size:11px;color:var(--text2)">공종 합계 (PY당 평균)</td>
-        <td class="cmp-num"><strong>${mineAvg.avg.toLocaleString()}</strong><br><span style="font-size:9px;color:var(--text3)">${mineAvg.min.toLocaleString()}~${mineAvg.max.toLocaleString()} (${mineAvg.cnt}건)</span></td>
-        <td class="cmp-num" style="color:var(--text3)">-</td>
-        <td class="cmp-num" style="color:var(--yellow)">${curData?Math.round(curData.quote/30).toLocaleString()+' *':'-'}</td>
-        <td class="cmp-num">${diffBadge}</td>
-        <td class="cmp-num">-</td>
-      `;
-      tbody.appendChild(row);
-    }
-
-    // 조달청 항목별 행
-    govItems.forEach(g=>{
-      const myItem=items.find(it=>mapCat(it.cat)===cat);
-      const myUnitPrice=myItem?(myItem.mat+myItem.lab):null;
-      const diffGov=myUnitPrice?Math.round((myUnitPrice-g.gov)/g.gov*100):null;
-      const diffBadgeG=diffGov===null?'':(diffGov>20?`<span class="diff-badge diff-hi">+${diffGov}% 높음</span>`:diffGov<-15?`<span class="diff-badge diff-lo">${diffGov}% 낮음</span>`:`<span class="diff-badge diff-ok">±${diffGov}%</span>`);
-      const row=document.createElement('tr');
-      row.innerHTML=`
-        <td><span class="src-gov">● 조달청</span></td>
-        <td style="font-size:11px">${g.item}<br><span style="font-size:9px;color:var(--text3)">${g.desc} · 단위: ${g.unit}</span></td>
-        <td class="cmp-num" style="color:var(--text3)">-</td>
-        <td class="cmp-num"><strong>${g.gov.toLocaleString()}</strong></td>
-        <td class="cmp-num" style="color:var(--yellow)">${myUnitPrice?myUnitPrice.toLocaleString()+' *':'-'}</td>
-        <td class="cmp-num">-</td>
-        <td class="cmp-num">${diffBadgeG}</td>
-      `;
-      tbody.appendChild(row);
-    });
-  });
-
-  // 범례 각주
-  const note=document.createElement('tr');
-  note.innerHTML=`<td colspan="7" style="padding:10px 14px;font-size:10px;color:var(--text3)">* 현재 견적에 해당 공종이 있을 경우 단가 표시. 본태 실적 비교는 30평 기준 환산값입니다.</td>`;
-  tbody.appendChild(note);
-
-  // ── 현장별 히스토리 테이블
-  const hbody=document.getElementById('history-body');
-  hbody.innerHTML='';
-  const filtered=filterCat==='all'?HISTORY:HISTORY.filter(h=>h.cat.includes(filterCat)||filterCat.includes(h.cat.split('/')[0]));
-  filtered.forEach((h,i)=>{
-    const pyRate=h.py>0?Math.round(h.total/h.py):0;
-    const row=document.createElement('tr');
-    if(i%2===0) row.className='highlight-row';
-    row.innerHTML=`
-      <td style="font-size:11px;font-weight:500">${h.site}</td>
-      <td><span class="diff-badge" style="background:rgba(79,142,247,.12);color:var(--accent)">${h.cat}</span></td>
-      <td class="cmp-num">${h.mat.toLocaleString()}</td>
-      <td class="cmp-num">${h.lab.toLocaleString()}</td>
-      <td class="cmp-num" style="font-weight:600">${h.total.toLocaleString()}</td>
-      <td class="cmp-num">${h.py}평</td>
-      <td class="cmp-num" style="color:var(--yellow);font-weight:600">${pyRate.toLocaleString()}원</td>
-    `;
-    hbody.appendChild(row);
-  });
-}
 </script>
 </body>
 </html>
